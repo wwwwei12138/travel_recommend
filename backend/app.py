@@ -1,12 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from api import image
+
 
 # 创建 FastAPI 实例（变量名必须是 app）
-app = FastAPI(
-    title="旅游景点智能推荐系统",
-    description="基于图像识别与自然语言处理的旅游景点智能推荐系统",
-    version="1.0.0"
-)
+app = FastAPI()
+
+app.include_router(image.router, prefix="/api/v1",tags='v1测试接口')
 
 # 配置跨域（允许前端调用）
 app.add_middleware(
@@ -18,6 +18,10 @@ app.add_middleware(
 )
 
 # 测试接口
+@app.get("/api/v1")
+def api_v1():
+    return {"message":"v1 running"}
+
 @app.get("/")
 def root():
     return {"message": "旅游推荐系统API已启动"}
