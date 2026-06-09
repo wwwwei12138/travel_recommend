@@ -19,6 +19,17 @@ import jieba.analyse
 import jieba.posseg as pseg
 
 
+# ==================== 日志控制 ====================
+
+_VERBOSE = os.environ.get('NLP_VERBOSE', '0') == '1'
+
+
+def _log(*args, **kwargs):
+    """内部日志，仅当 NLP_VERBOSE=1 时输出"""
+    if _VERBOSE:
+        print(*args, **kwargs)
+
+
 # ==================== 路径配置 ====================
 
 def get_lexicon_path() -> str:
@@ -62,7 +73,7 @@ class SentimentLexicon:
     def _load(self):
         """从JSON文件加载词库"""
         if not os.path.exists(self.lexicon_path):
-            print(f"[utils] 词库文件不存在，使用默认空词库: {self.lexicon_path}")
+            _log(f"[utils] 词库文件不存在，使用默认空词库: {self.lexicon_path}")
             return
 
         with open(self.lexicon_path, 'r', encoding='utf-8') as f:
@@ -73,7 +84,7 @@ class SentimentLexicon:
         self.intensifiers = data.get('intensifiers', {})
         self.stop_words = set(data.get('stop_words', []))
 
-        print(f"[utils] 词库加载完成: "
+        _log(f"[utils] 词库加载完成: "
               f"{len(self.pos_words)}个正面词, "
               f"{len(self.neg_words)}个负面词, "
               f"{len(self.intensifiers)}个程度副词, "
@@ -100,7 +111,7 @@ class SentimentLexicon:
         with open(save_path, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-        print(f"[utils] 词库已保存: {save_path}")
+        _log(f"[utils] 词库已保存: {save_path}")
         return save_path
 
     def get_pos_weight(self, word: str) -> float:
@@ -164,7 +175,7 @@ class SentimentLexicon:
                 total_neg += 1
 
         if total_pos == 0 and total_neg == 0:
-            print("[utils] 词库学习: 无有效评分数据")
+            _log("[utils] 词库学习: 无有效评分数据")
             return
 
         # 计算情感倾向分数
@@ -208,14 +219,14 @@ class SentimentLexicon:
                 new_words.append(f'[负面] {word}({round(weight, 2)})')
 
         if new_words:
-            print(f"[utils] 词库学习: 新增 {len(new_words)} 个词")
-            for w in new_words[:20]:
-                print(f"  {w}")
-            if len(new_words) > 20:
-                print(f"  ... 还有 {len(new_words) - 20} 个")
+            _log(f"[utils] 词库学习: 新增 {len(new_words)} 个词")
+            for w in new_words[:10]:
+                _log(f"  {w}")
+            if len(new_words) > 10:
+                _log(f"  ... 还有 {len(new_words) - 10} 个")
             self.save()
         else:
-            print("[utils] 词库学习: 无新词可学习")
+            _log("[utils] 词库学习: 无新词可学习")
 
     def learn_from_comment(self, content: str, rating: float):
         """
@@ -240,9 +251,9 @@ class SentimentLexicon:
                 new_words.append(f'[负面] {word}(-0.5)')
 
         if new_words:
-            print(f"[utils] 单条学习: 新增 {len(new_words)} 个词")
+            _log(f"[utils] 单条学习: 新增 {len(new_words)} 个词")
             for w in new_words:
-                print(f"  {w}")
+                _log(f"  {w}")
             self.save()
 
 
@@ -264,7 +275,7 @@ def get_lexicon() -> SentimentLexicon:
 def load_comments_from_json(filepath: str) -> List[Dict]:
     """从JSON文件加载评论数据"""
     if not os.path.exists(filepath):
-        print(f"[utils] 文件不存在: {filepath}")
+        _log(f"[utils] 文件不存在: {filepath}")
         return []
     with open(filepath, 'r', encoding='utf-8') as f:
         return json.load(f)
@@ -273,7 +284,7 @@ def load_comments_from_json(filepath: str) -> List[Dict]:
 def load_comments_from_csv(filepath: str) -> List[Dict]:
     """从CSV文件加载评论数据"""
     if not os.path.exists(filepath):
-        print(f"[utils] 文件不存在: {filepath}")
+        _log(f"[utils] 文件不存在: {filepath}")
         return []
     comments = []
     with open(filepath, 'r', encoding='utf-8-sig', newline='') as f:
@@ -352,7 +363,8 @@ def tokenize(text: str, cut_all: bool = False, stop_words: bool = True) -> List[
         if stop_words and token in lexicon.stop_words:
             continue
         # 过滤纯标点
-        if re.match(r'^[\s,\.!\?，。！？、；：""''（）【】《》\+\-=\~\`@#\$%\^&\*\(\)\[\]\{\}]+$', token):
+        # 如果token全部由标点符号组成，跳过（用排除法：不含任何中英文和数字）
+        if not re.search(r'[\u4e00-\u9fff\w]', token):
             continue
         result.append(token)
 
@@ -561,35 +573,6 @@ def compute_sentiment_distribution(comments: List[Dict]) -> Dict[str, int]:
     return dict(dist)
 
 
-def print_statistics(comments: List[Dict]):
-    """打印评论统计信息"""
-    if not comments:
-        print("[utils] 无数据")
-        return
-
-    ratings = [get_rating(c) for c in comments if get_rating(c) > 0]
-
-    print(f"总评论数: {len(comments)}")
-    if ratings:
-        print(f"平均评分: {sum(ratings) / len(ratings):.2f}")
-        print(f"最高评分: {max(ratings)}")
-        print(f"最低评分: {min(ratings)}")
-    else:
-        print("无评分数据")
-
-    print("\n评分分布:")
-    for score, count in compute_rating_distribution(comments).items():
-        bar = "█" * max(1, count // 5)
-        print(f"  {score}分: {count}条 {bar}")
-
-    print("\n情感分布:")
-    for label in ['positive', 'neutral', 'negative']:
-        count = compute_sentiment_distribution(comments).get(label, 0)
-        pct = count / len(comments) * 100
-        bar = "█" * max(1, count // 5)
-        print(f"  {label}: {count}条 ({pct:.1f}%) {bar}")
-
-
 # ==================== 词库学习入口 ====================
 
 def learn_lexicon_from_comments(comments: List[Dict] = None, min_freq: int = 2):
@@ -619,56 +602,3 @@ def learn_lexicon_from_comments(comments: List[Dict] = None, min_freq: int = 2):
     lexicon = get_lexicon()
     lexicon.learn_from_comments(comments, min_freq=min_freq)
     return lexicon
-
-
-# -------------------- 测试入口 --------------------
-
-if __name__ == "__main__":
-    print("=" * 50)
-    print("utils.py 测试")
-    print("=" * 50)
-
-    # 1. 词库加载
-    print("\n=== 1. 词库加载 ===")
-    lexicon = get_lexicon()
-
-    # 2. 分词测试
-    print("\n=== 2. jieba分词 ===")
-    text = "故宫博物院真的很壮观，导游讲解非常详细，但人太多了有点拥挤"
-    print(f"原文: {text}")
-    print(f"分词: {tokenize(text)}")
-
-    # 3. 自动评分
-    print("\n=== 3. 自动评分 ===")
-    cases = [
-        "非常震撼！太棒了，不虚此行",
-        "很一般，人太多了，有点失望",
-        "太差了，完全是浪费时间，千万别去",
-        "讲解很详细，导游很耐心，收获很大",
-    ]
-    for text in cases:
-        rating, detail = auto_calculate_rating(text)
-        print(f"  [{rating}分] {text}")
-        print(f"    匹配: {detail['found_words']}")
-        print(f"    未收录: {detail['unknown_tokens']}")
-
-    # 4. 词库自动学习
-    print("\n=== 4. 词库自动学习 ===")
-    from generate_mock_data import generate_mock_comments
-    mock_comments = generate_mock_comments(pos_count=50, neg_count=50)
-    learn_lexicon_from_comments(mock_comments, min_freq=2)
-
-    # 5. 学习后再次评分
-    print("\n=== 5. 学习后评分效果对比 ===")
-    for text in cases:
-        rating, detail = auto_calculate_rating(text)
-        print(f"  [{rating}分] {text}")
-        print(f"    匹配: {detail['found_words']}")
-
-    # 6. 数据加载 + 关键词
-    print("\n=== 6. 数据加载 & 关键词 ===")
-    real_comments = load_default_comments()
-    print(f"真实数据: {len(real_comments)} 条")
-    if real_comments:
-        kw = extract_keywords(real_comments, top_n=10)
-        print(f"关键词: {kw}")

@@ -14,8 +14,18 @@ from collections import Counter
 
 import jieba
 
-from utils import get_content, get_rating, tokenize, get_lexicon as get_sentiment_lexicon
-from utils import load_default_comments
+from .utils import get_content, get_rating, tokenize, get_lexicon as get_sentiment_lexicon
+from .utils import load_default_comments
+
+
+# ==================== 日志控制 ====================
+
+_VERBOSE = os.environ.get('NLP_VERBOSE', '0') == '1'
+
+
+def _log(*args, **kwargs):
+    if _VERBOSE:
+        print(*args, **kwargs)
 
 
 # ==================== 路径配置 ====================
@@ -53,7 +63,7 @@ class IntentLexicon:
 
     def _load(self):
         if not os.path.exists(self.lexicon_path):
-            print(f"[intent_extractor] 词库文件不存在: {self.lexicon_path}")
+            _log(f"[intent_extractor] 词库文件不存在: {self.lexicon_path}")
             return
 
         with open(self.lexicon_path, 'r', encoding='utf-8') as f:
@@ -71,7 +81,7 @@ class IntentLexicon:
             }
 
         total_keywords = sum(len(c['keywords']) for c in self.categories.values())
-        print(f"[intent_extractor] 意图词库加载完成: "
+        _log(f"[intent_extractor] 意图词库加载完成: "
               f"{len(self.categories)}个分类, {total_keywords}个关键词")
 
     def save(self, output_path: str = None):
@@ -93,7 +103,7 @@ class IntentLexicon:
         with open(save_path, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
         total = sum(len(c['keywords']) for c in self.categories.values())
-        print(f"[intent_extractor] 意图词库已保存: {save_path} ({total}个关键词)")
+        _log(f"[intent_extractor] 意图词库已保存: {save_path} ({total}个关键词)")
         return save_path
 
     def get_categories(self) -> List[str]:
@@ -265,14 +275,14 @@ class IntentLexicon:
                 new_words.append(f'[{main_cat}] {word}({round(weight, 2)})')
 
         if new_words:
-            print(f"[intent_extractor] 意图词库学习: 新增 {len(new_words)} 个词")
-            for w in new_words[:20]:
-                print(f"  {w}")
-            if len(new_words) > 20:
-                print(f"  ... 还有 {len(new_words) - 20} 个")
+            _log(f"[intent_extractor] 意图词库学习: 新增 {len(new_words)} 个词")
+            for w in new_words[:10]:
+                _log(f"  {w}")
+            if len(new_words) > 10:
+                _log(f"  ... 还有 {len(new_words) - 10} 个")
             self.save()
         else:
-            print("[intent_extractor] 意图词库学习: 无新词可学习")
+            _log("[intent_extractor] 意图词库学习: 无新词可学习")
 
 
 # ==================== 全局词库实例 ====================
@@ -326,7 +336,7 @@ def learn_intent_lexicon(comments: List[Dict] = None, min_freq: int = 2):
             os.path.dirname(__file__), "crawler", "data", "mock_comments_100.json"
         )
         if os.path.exists(mock_path):
-            from utils import load_comments_from_json
+            from .utils import load_comments_from_json
             mock = load_comments_from_json(mock_path)
             if mock:
                 all_comments.extend(mock)
@@ -352,78 +362,3 @@ def compute_intent_distribution(comments: List[Dict]) -> Dict[str, int]:
         else:
             dist['未分类'] += 1
     return dict(dist)
-
-
-def print_intent_statistics(comments: List[Dict]):
-    """打印意图分布统计"""
-    dist = compute_intent_distribution(comments)
-    total = len(comments)
-
-    print(f"\n意图分布（共{total}条评论）:")
-    for cat_name, count in sorted(dist.items(), key=lambda x: -x[1]):
-        pct = count / total * 100
-        bar = "█" * max(1, count // 3)
-        print(f"  {cat_name}: {count}条 ({pct:.1f}%) {bar}")
-
-
-# ==================== 测试入口 ====================
-
-if __name__ == "__main__":
-    print("=" * 50)
-    print("intent_extractor.py 测试")
-    print("=" * 50)
-
-    # 1. 加载词库
-    print("\n=== 1. 意图词库加载 ===")
-    lexicon = get_intent_lexicon()
-    for cat_id, cat_info in lexicon.categories.items():
-        print(f"  {cat_id}: {cat_info['name']} ({len(cat_info['keywords'])}个关键词)")
-
-    # 2. 单条意图提取
-    print("\n=== 2. 意图提取测试 ===")
-    test_cases = [
-        "人少景美，适合亲子游",
-        "避暑胜地，夏天去很凉快",
-        "历史底蕴深厚，古迹很多",
-        "徒步登山，风景绝了",
-        "秋天看红叶，特别漂亮",
-        "情侣约会好去处，很浪漫",
-        "故宫真的很壮观，讲解很详细",
-        "夏天太热了，人太多挤死了",
-        "带孩子去的，孩子玩得很开心",
-    ]
-    for text in test_cases:
-        intents = extract_intent(text)
-        main = max(intents, key=intents.get) if intents else '无'
-        main_name = lexicon.get_category_name(main) if main != '无' else '无'
-        print(f"  [{main_name}] {text}")
-        print(f"    意图: {intents}")
-
-    # 3. 批量提取
-    print("\n=== 3. 批量意图提取 ===")
-    import sys
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "tests"))
-    from tests.generate_mock_data import generate_mock_comments
-    comments = generate_mock_comments(pos_count=50, neg_count=50)
-    comments = batch_extract_intents(comments)
-    print_intent_statistics(comments)
-
-    # 4. 词库自动学习
-    print("\n=== 4. 意图词库自动学习 ===")
-    learn_intent_lexicon(comments, min_freq=2)
-
-    # 5. 学习后再测试
-    print("\n=== 5. 学习后效果 ===")
-    for text in test_cases[:5]:
-        intents = extract_intent(text)
-        main = max(intents, key=intents.get)
-        main_name = lexicon.get_category_name(main)
-        print(f"  [{main_name}] {text}")
-        print(f"    意图: {intents}")
-
-    # 6. 真实数据
-    print("\n=== 6. 真实评论意图分析 ===")
-    real = load_default_comments()
-    if real:
-        real = batch_extract_intents(real[:50])
-        print_intent_statistics(real)

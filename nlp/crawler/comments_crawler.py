@@ -64,13 +64,14 @@ class CtripCommentScraper:
         ts = int(time.time() * 1000)
         return f"{self.cid}-{ts}-{random.randint(1000, 9999)}"
 
-    def fetch_comments_page(self, page_index: int = 1, page_size: int = 10) -> Dict:
+    def fetch_comments_page(self, page_index: int = 1, page_size: int = 10, star_type: int = 0) -> Dict:
         """
         获取单页评论
 
         Args:
             page_index: 页码
             page_size: 每页数量
+            star_type: 评分筛选 0=全部 10=差评(1-2星)
 
         Returns:
             API返回的JSON数据
@@ -96,7 +97,7 @@ class CtripCommentScraper:
                 'poiId': self.poi_id,
                 'sortType': 6,
                 'sourceType': 1,
-                'starType': 0,
+                'starType': star_type,
                 'head': {
                     'cid': self.cid,
                     'ctok': '',
@@ -174,25 +175,27 @@ class CtripCommentScraper:
 
         return comments
 
-    def scrape_all_comments(self, max_pages: int = 20, page_size: int = 10) -> List[Dict]:
+    def scrape_all_comments(self, max_pages: int = 20, page_size: int = 10, star_type: int = 0) -> List[Dict]:
         """
         爬取所有评论
 
         Args:
             max_pages: 最大页数
             page_size: 每页数量
+            star_type: 评分筛选 0=全部 10=差评(1-2星)
 
         Returns:
             所有评论列表
         """
         all_comments = []
 
-        print(f"开始爬取携程景点 POI {self.poi_id} 的评论...")
+        star_desc = {0: "全部", 10: "差评(1-2星)"}
+        print(f"开始爬取携程景点 POI {self.poi_id} 的{star_desc.get(star_type, '')}评论...")
 
         for page in range(1, max_pages + 1):
             print(f"\n正在爬取第 {page} 页...")
 
-            data = self.fetch_comments_page(page, page_size)
+            data = self.fetch_comments_page(page, page_size, star_type)
 
             if not data:
                 print(f"第 {page} 页无响应数据，停止爬取")
@@ -309,14 +312,41 @@ def main():
     COOKIE_STR = "GUID=09031071417164250002; UBT_VID=1774083915265.9051XnfOFTrP; MKT_CKID=1774083916420.1uumj.5g5r; _RGUID=de4f1aba-7a59-4654-8652-cbf871d784f7; nfes_isSupportWebP=1; _ubtstatus=%7B%22vid%22%3A%221774083915265.9051XnfOFTrP%22%2C%22sid%22%3A1%2C%22pvid%22%3A8%2C%22pid%22%3A600001375%7D; _bfaStatusPVSend=1; _bfaStatus=send; _bfa=1.1774083915265.9051XnfOFTrP.1.1780570000994.1780570009364.4.2.290510; _jzqco=%7C%7C%7C%7C1780570001811%7C1.1515853223.1774083916422.1780570001607.1780570009856.1780570001607.1780570009856.0.0.0.6.6"
 
     scraper = CtripCommentScraper(poi_id=POI_ID, cookies_str=COOKIE_STR)
-    comments = scraper.scrape_all_comments(max_pages=MAX_PAGES)
 
-    if comments:
-        scraper.save_to_json(comments)
-        scraper.save_to_csv(comments)
-        scraper.print_statistics(comments)
-    else:
-        print("未获取到任何评论数据")
+    # 1. 爬取差评（starType=10 表示1-2星）
+    print("=" * 50)
+    print("第一步：爬取差评(1-2星)")
+    bad_comments = scraper.scrape_all_comments(max_pages=MAX_PAGES, star_type=10)
+
+    if not bad_comments:
+        print("未获取到差评数据")
+        return
+
+    # 2. 读取已有的JSON文件
+    json_path = os.path.join(scraper.data_dir, f"ctrip_poi_{POI_ID}_comments.json")
+    csv_path = os.path.join(scraper.data_dir, f"ctrip_poi_{POI_ID}_comments.csv")
+
+    all_comments = []
+    if os.path.exists(json_path):
+        with open(json_path, 'r', encoding='utf-8') as f:
+            all_comments = json.load(f)
+        print(f"\n已有的评论: {len(all_comments)} 条")
+
+    # 3. 合并，去重（按 comment_id）
+    existing_ids = {c.get('comment_id') for c in all_comments}
+    new_count = 0
+    for c in bad_comments:
+        if c.get('comment_id') not in existing_ids:
+            all_comments.append(c)
+            existing_ids.add(c.get('comment_id'))
+            new_count += 1
+
+    print(f"新增差评: {new_count} 条，总计: {len(all_comments)} 条")
+
+    # 4. 保存合并后的文件
+    scraper.save_to_json(all_comments)
+    scraper.save_to_csv(all_comments)
+    scraper.print_statistics(all_comments)
 
 
 if __name__ == "__main__":
