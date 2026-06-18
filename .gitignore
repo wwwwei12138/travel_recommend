@@ -1,0 +1,21 @@
+venv/ 
+__pycache__/ 
+*.pyc 
+
+.env 
+.idea/ 
+.vscode/ 
+
+*.db 
+*.sqlite3
+
+# 日志
+*.log
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 项目特定
+backend/data/raw/*.jpg
+backend/data/raw/*.png
