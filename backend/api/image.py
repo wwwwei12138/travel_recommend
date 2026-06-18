@@ -172,3 +172,4 @@ async def recognize_status():
             "method": "百度AI地标识别API（方案A）"
         }
     })
+

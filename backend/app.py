@@ -16,7 +16,10 @@ async def lifespan(app: FastAPI):
 # 创建 FastAPI 实例（变量名必须是 app）
 app = FastAPI(lifespan=lifespan)
 
+
 app.include_router(image.router, prefix="/api/v1/image", tags="🔍 图像识别")
+app.include_router(image.router, prefix="/api/v1", tags="v1测试接口")
+
 
 # 配置跨域（允许前端调用）
 app.add_middleware(
