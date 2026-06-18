@@ -1,12 +1,16 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api import image
+try:
+    from api import image, text
+except ImportError:
+    from .api import image, text
 
 
 # 创建 FastAPI 实例（变量名必须是 app）
 app = FastAPI()
 
 app.include_router(image.router, prefix="/api/v1",tags='v1测试接口')
+app.include_router(text.router, prefix="/api/v1")
 
 # 配置跨域（允许前端调用）
 app.add_middleware(
