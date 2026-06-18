@@ -36,6 +36,7 @@ from .sentiment_analyzer import (
 from .text_matcher import (
     match_comments, analyze_query, get_matcher,
 )
+from .repository import CommentRepository, JsonCommentRepository
 
 
 # ==================== 推荐器 ====================
@@ -59,10 +60,11 @@ class Recommender:
     """
 
     def __init__(self):
-        # 初始化时自动加载词库并学习
+        # 初始化时加载词库。自动学习会改写词库文件，默认关闭。
         self.lexicon = get_lexicon()
         self.intent_lexicon = get_intent_lexicon()
-        self._auto_learn_lexicon()
+        if os.environ.get('NLP_AUTO_LEARN', '0') == '1':
+            self._auto_learn_lexicon()
 
     def _auto_learn_lexicon(self):
         """初始化时自动从已有数据学习词库"""
@@ -91,6 +93,7 @@ class Recommender:
         Returns:
             补充了 auto_rating, intent_scores, sentiment_analysis 字段的评论列表
         """
+        comments = [dict(comment) for comment in comments]
         comments = batch_auto_calculate_ratings(comments)
         comments = batch_extract_intents(comments)
         comments = batch_analyze_sentiment(comments)
@@ -176,18 +179,28 @@ class Recommender:
                 'error': '评论列表为空',
                 'elapsed_ms': 0,
             }
+        if not query or not str(query).strip():
+            return {
+                'success': False,
+                'error': '查询内容为空',
+                'elapsed_ms': 0,
+            }
+
+        top_n = max(1, int(top_n or 10))
 
         # 1. 分析用户查询
         query_info = analyze_query(query)
 
         # 2. 确保评论已分析（只分析未分析的）
-        needs_analysis = not (
-            comments[0].get('intent_scores') and comments[0].get('sentiment_analysis')
+        needs_analysis = any(
+            not (c.get('intent_scores') and c.get('sentiment_analysis'))
+            for c in comments
         )
         if needs_analysis:
             comments = self.analyze_comments(comments)
 
         # 3. 应用过滤
+        original_count = len(comments)
         filtered = comments
         if min_rating is not None:
             filtered = [c for c in filtered if get_rating(c) >= min_rating]
@@ -200,7 +213,7 @@ class Recommender:
 
         # 4. 匹配
         matcher = get_matcher()
-        match_results = matcher.match_comments(filtered, query, top_n=top_n)
+        match_results = matcher.match_comments(filtered, query, top_n=top_n, query_info=query_info)
 
         # 5. 构建返回结果
         results = []
@@ -223,6 +236,7 @@ class Recommender:
                     'intent_score': match['intent_score'],
                     'sentiment_score': match['sentiment_score'],
                     'keyword_score': match['keyword_score'],
+                    'rating_score': match.get('rating_score', 0),
                     'matched_keywords': match.get('matched_keywords', []),
                 },
                 'reason': match.get('reason', ''),
@@ -241,7 +255,8 @@ class Recommender:
                 'keywords': query_info.get('keywords', []),
                 'preferred_sentiment': query_info.get('preferred_sentiment', 'positive'),
             },
-            'total_comments': len(filtered),
+            'total_comments': original_count,
+            'filtered_count': len(filtered),
             'matched_count': len(results),
             'results': results,
             'statistics': {
@@ -255,6 +270,32 @@ class Recommender:
             },
             'elapsed_ms': elapsed_ms,
         }
+
+    def recommend_from_repository(
+        self,
+        query: str,
+        repository: CommentRepository = None,
+        spot_id: str = None,
+        limit: int = None,
+        top_n: int = 10,
+        min_rating: float = None,
+        sentiment_filter: str = None,
+        intent_filter: str = None,
+    ) -> Dict:
+        """Recommend comments loaded through a repository port."""
+        repository = repository or JsonCommentRepository()
+        comments = repository.list_comments(spot_id=spot_id, limit=limit)
+        result = self.recommend(
+            comments,
+            query,
+            top_n=top_n,
+            min_rating=min_rating,
+            sentiment_filter=sentiment_filter,
+            intent_filter=intent_filter,
+        )
+        result['source'] = getattr(repository, 'name', 'repository')
+        result['spot_id'] = spot_id
+        return result
 
     # -------------------- 单条分析 --------------------
 
@@ -335,8 +376,9 @@ class Recommender:
         if not comments:
             return {'total': 0}
 
-        needs_analysis = not (
-            comments[0].get('intent_scores') and comments[0].get('sentiment_analysis')
+        needs_analysis = any(
+            not (c.get('intent_scores') and c.get('sentiment_analysis'))
+            for c in comments
         )
         if needs_analysis:
             comments = self.analyze_comments(comments)
@@ -417,6 +459,29 @@ def recommend(
     """
     return get_recommender().recommend(
         comments, query, top_n=top_n,
+        min_rating=min_rating,
+        sentiment_filter=sentiment_filter,
+        intent_filter=intent_filter,
+    )
+
+
+def recommend_from_repository(
+    query: str,
+    repository: CommentRepository = None,
+    spot_id: str = None,
+    limit: int = None,
+    top_n: int = 10,
+    min_rating: float = None,
+    sentiment_filter: str = None,
+    intent_filter: str = None,
+) -> Dict:
+    """Load comments from JSON/database repository and run recommendation."""
+    return get_recommender().recommend_from_repository(
+        query=query,
+        repository=repository,
+        spot_id=spot_id,
+        limit=limit,
+        top_n=top_n,
         min_rating=min_rating,
         sentiment_filter=sentiment_filter,
         intent_filter=intent_filter,

@@ -12,8 +12,6 @@ import re
 from typing import List, Dict, Optional, Tuple
 from collections import Counter
 
-import jieba
-
 from .utils import get_content, get_rating, tokenize, get_lexicon as get_sentiment_lexicon
 from .utils import load_default_comments
 
@@ -178,7 +176,7 @@ class IntentLexicon:
                     end = idx + len(word)
                     if not _overlaps(idx, end):
                         matched_spans.add((idx, end))
-                        score += weight
+                        score += abs(weight)
                     start = end
 
             if score > 0:

@@ -13,8 +13,14 @@ nlp 模块 - 旅游评论智能分析
 
 from .recommender import (
     recommend,
+    recommend_from_repository,
     analyze_single,
     get_statistics,
     analyze_comments,
+)
+from .repository import (
+    JsonCommentRepository,
+    DatabaseCommentRepository,
+    get_comment_repository,
 )
 

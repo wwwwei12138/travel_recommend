@@ -73,24 +73,23 @@ class SentimentAnalyzer:
         use_original = False
         auto_detail = {}
 
+        auto_rating, auto_detail = auto_calculate_rating(content)
+
         if rating is not None and rating > 0:
             final_rating = rating
             use_original = True
         else:
-            final_rating, auto_detail = auto_calculate_rating(content)
+            final_rating = auto_rating
 
         # 2. 映射情感极性
         sentiment, sentiment_score = self._rating_to_sentiment(final_rating)
 
         # 3. 计算置信度
-        confidence = self._compute_confidence(content, final_rating, use_original)
-
-        # 4. 详情
-        _, auto_detail = auto_calculate_rating(content)
+        confidence = self._compute_confidence(use_original, auto_detail)
 
         details = {
             'method': 'original_rating' if use_original else 'auto_calculated',
-            'auto_rating': auto_detail.get('raw_score', final_rating),
+            'auto_rating': auto_rating,
             'found_words': auto_detail.get('found_words', []),
             'unknown_tokens': auto_detail.get('unknown_tokens', []),
         }
@@ -120,15 +119,14 @@ class SentimentAnalyzer:
 
         return sentiment, round(sentiment_score, 2)
 
-    def _compute_confidence(self, content: str, rating: float, use_original: bool) -> str:
+    def _compute_confidence(self, use_original: bool, auto_detail: Dict) -> str:
         """
         计算置信度
         - high: 原始评分有效 + 有匹配情感词
         - medium: 原始评分有效 或 有匹配情感词
         - low: 两者都无
         """
-        _, detail = auto_calculate_rating(content)
-        has_matched = len(detail.get('found_words', [])) > 0
+        has_matched = len(auto_detail.get('found_words', [])) > 0
 
         if use_original and has_matched:
             return 'high'

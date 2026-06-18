@@ -157,8 +157,16 @@ class TextMatcher:
         # 3. 关键词匹配度 (30%)
         keyword_score, matched_kw = self._compute_keyword_score(content, query_info)
 
-        # 综合评分
-        total_score = 0.4 * intent_score + 0.3 * sentiment_score + 0.3 * keyword_score
+        # 4. 评分质量 (15%)
+        rating_score = self._compute_rating_score(comment)
+
+        # 综合评分: intent + keyword + sentiment + rating quality
+        total_score = (
+            0.35 * intent_score
+            + 0.30 * keyword_score
+            + 0.20 * sentiment_score
+            + 0.15 * rating_score
+        )
         total_score = round(min(1.0, total_score), 4)
 
         # 推荐理由
@@ -169,6 +177,7 @@ class TextMatcher:
             'intent_score': round(intent_score, 4),
             'sentiment_score': round(sentiment_score, 4),
             'keyword_score': round(keyword_score, 4),
+            'rating_score': round(rating_score, 4),
             'matched_keywords': matched_kw,
             'reason': reason,
         }
@@ -181,22 +190,29 @@ class TextMatcher:
         如果评论有匹配其他意图 → 中分
         如果无匹配 → 低分
         """
-        comment_intents = comment.get('intent_scores', {})
-        query_main = query_info.get('main_intent')
+        comment_intents = comment.get('intent_scores', {}) or {}
+        query_intents = query_info.get('intents', {}) or {}
 
-        if not query_main or not comment_intents:
-            return 0.3  # 默认中等
+        if not query_intents:
+            return 0.5
+        if not comment_intents:
+            return 0.2
 
-        # 主要意图匹配 → 满分
-        if query_main in comment_intents:
-            return 1.0
+        common = set(comment_intents) & set(query_intents)
+        if not common:
+            return 0.2
 
-        # 有其他意图匹配 → 中等
-        common = set(comment_intents.keys()) & set(query_info.get('intents', {}).keys())
-        if common:
-            return 0.7
+        overlap = sum(min(comment_intents[k], query_intents[k]) for k in common)
+        query_total = sum(query_intents.values()) or 1.0
+        comment_total = sum(comment_intents.values()) or 1.0
+        recall = overlap / query_total
+        precision = overlap / comment_total
+        score = 0.65 * recall + 0.35 * precision
 
-        return 0.3
+        if query_info.get('main_intent') in comment_intents:
+            score += 0.15
+
+        return max(0.2, min(1.0, score))
 
     def _compute_sentiment_score(self, comment: Dict, query_info: Dict) -> float:
         """
@@ -228,10 +244,26 @@ class TextMatcher:
         if not keywords:
             return 0.5, []
 
-        matched = [kw for kw in keywords if kw in content]
-        ratio = len(matched) / len(keywords)
+        content_tokens = set(tokenize(content))
+        matched = []
+        for kw in keywords:
+            if kw in content or kw in content_tokens:
+                matched.append(kw)
+                continue
+            kw_tokens = set(tokenize(kw))
+            if kw_tokens and kw_tokens & content_tokens:
+                matched.append(kw)
 
-        return min(1.0, ratio + 0.2), matched
+        ratio = len(set(matched)) / len(keywords)
+
+        return min(1.0, ratio + 0.15), list(dict.fromkeys(matched))
+
+    def _compute_rating_score(self, comment: Dict) -> float:
+        """Map 1-5 star rating into 0-1 quality score."""
+        rating = get_rating(comment)
+        if rating <= 0:
+            return 0.5
+        return max(0.0, min(1.0, (rating - 1.0) / 4.0))
 
     def _generate_reason(self, comment: Dict, query_info: Dict,
                          matched_kw: List[str], total_score: float) -> str:
@@ -271,7 +303,13 @@ class TextMatcher:
 
     # -------------------- 批量匹配 & 排序 --------------------
 
-    def match_comments(self, comments: List[Dict], query: str, top_n: int = 10) -> List[Dict]:
+    def match_comments(
+        self,
+        comments: List[Dict],
+        query: str,
+        top_n: int = 10,
+        query_info: Dict = None,
+    ) -> List[Dict]:
         """
         从评论列表中匹配与用户查询最相关的评论
 
@@ -294,7 +332,7 @@ class TextMatcher:
             }, ...]
         """
         # 分析查询
-        query_info = self.analyze_query(query)
+        query_info = query_info or self.analyze_query(query)
         _log(f"查询分析: 意图={query_info.get('main_intent_name')}, "
              f"关键词={query_info.get('keywords', [])}")
 
@@ -308,7 +346,14 @@ class TextMatcher:
             })
 
         # 按评分排序
-        results.sort(key=lambda x: x['match']['total_score'], reverse=True)
+        results.sort(
+            key=lambda x: (
+                x['match']['total_score'],
+                get_rating(x['comment']),
+                len(get_content(x['comment'])),
+            ),
+            reverse=True,
+        )
 
         # 标记排名
         for i, r in enumerate(results[:top_n]):

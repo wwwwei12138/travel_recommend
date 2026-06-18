@@ -14,9 +14,13 @@ import copy
 from typing import List, Dict, Optional, Tuple
 from collections import Counter, defaultdict
 
-import jieba
-import jieba.analyse
-import jieba.posseg as pseg
+try:
+    import jieba
+    import jieba.analyse
+    import jieba.posseg as pseg
+except ImportError:  # pragma: no cover - exercised only when optional dependency is missing
+    jieba = None
+    pseg = None
 
 
 # ==================== 日志控制 ====================
@@ -28,6 +32,36 @@ def _log(*args, **kwargs):
     """内部日志，仅当 NLP_VERBOSE=1 时输出"""
     if _VERBOSE:
         print(*args, **kwargs)
+
+
+_TOKEN_RE = re.compile(r'[\u4e00-\u9fff]{2,}|[A-Za-z0-9_]+')
+_NEGATION_WORDS = ('不', '没', '无', '非', '别', '勿', '未', '不是', '并不', '不要')
+
+
+def _fallback_cut(text: str) -> List[str]:
+    """Small tokenizer used when jieba is unavailable."""
+    if not text:
+        return []
+
+    tokens = []
+    for match in _TOKEN_RE.finditer(text):
+        value = match.group(0)
+        if re.fullmatch(r'[\u4e00-\u9fff]+', value) and len(value) > 4:
+            tokens.extend(value[i:i + 2] for i in range(0, len(value) - 1))
+        else:
+            tokens.append(value)
+    return tokens
+
+
+def _rank_keywords(tokens: List[str], top_n: int, with_weight: bool = False) -> List:
+    freq = Counter(t for t in tokens if len(t) > 1)
+    if not freq:
+        return []
+    ranked = sorted(freq.items(), key=lambda item: (-item[1], -len(item[0]), item[0]))[:top_n]
+    if with_weight:
+        total = sum(freq.values()) or 1
+        return [(word, round(count / total, 4)) for word, count in ranked]
+    return [word for word, _ in ranked]
 
 
 # ==================== 路径配置 ====================
@@ -348,7 +382,9 @@ def tokenize(text: str, cut_all: bool = False, stop_words: bool = True) -> List[
 
     lexicon = get_lexicon()
 
-    if cut_all:
+    if jieba is None:
+        tokens = _fallback_cut(text)
+    elif cut_all:
         tokens = jieba.lcut(text, cut_all=True)
     else:
         tokens = jieba.lcut(text)
@@ -388,6 +424,9 @@ def extract_keywords(comments: List[Dict], top_n: int = 50, with_weight: bool = 
     if not all_text:
         return []
 
+    if jieba is None:
+        return _rank_keywords(tokenize(all_text), top_n, with_weight=with_weight)
+
     return jieba.analyse.extract_tags(all_text, topK=top_n, withWeight=with_weight)
 
 
@@ -395,6 +434,8 @@ def extract_keywords_from_text(text: str, top_n: int = 20, with_weight: bool = F
     """从单段文本中提取关键词"""
     if not text:
         return []
+    if jieba is None:
+        return _rank_keywords(tokenize(text), top_n, with_weight=with_weight)
     return jieba.analyse.extract_tags(text, topK=top_n, withWeight=with_weight)
 
 
@@ -417,9 +458,12 @@ def text_segmentation(text: str) -> Dict:
 
     lexicon = get_lexicon()
     tokens = tokenize(text)
-    words_with_pos = pseg.lcut(text)
-    filtered_pos = [(w.word, w.flag) for w in words_with_pos
-                    if len(w.word) > 1 and w.word not in lexicon.stop_words]
+    if pseg is None:
+        filtered_pos = [(word, 'x') for word in tokens if word not in lexicon.stop_words]
+    else:
+        words_with_pos = pseg.lcut(text)
+        filtered_pos = [(w.word, w.flag) for w in words_with_pos
+                        if len(w.word) > 1 and w.word not in lexicon.stop_words]
     keyword_tags = extract_keywords_from_text(text, top_n=10)
 
     return {
@@ -474,7 +518,7 @@ def auto_calculate_rating(content: str) -> Tuple[float, Dict]:
     def _overlaps(s, e):
         return any(s < me and e > ms for ms, me in matched_spans)
 
-    def _apply_wordlist(wordlist, is_positive):
+    def _apply_wordlist(wordlist):
         nonlocal score, pos_count, neg_count
         for word, weight in wordlist:
             start = 0
@@ -489,19 +533,20 @@ def auto_calculate_rating(content: str) -> Tuple[float, Dict]:
                     multiplier = 1.0
                     for adv, adv_weight in lexicon.intensifiers.items():
                         if adv in prefix:
-                            multiplier = adv_weight
-                            break
+                            multiplier = max(multiplier, adv_weight)
+                    if any(neg in prefix for neg in _NEGATION_WORDS):
+                        multiplier *= -0.8
                     contrib = weight * multiplier
                     score += contrib
-                    if is_positive:
+                    if contrib >= 0:
                         pos_count += 1
                     else:
                         neg_count += 1
                     found_words.append(f'{word}({contrib:+.1f})')
                 start = end
 
-    _apply_wordlist(sorted_pos, True)
-    _apply_wordlist(sorted_neg, False)
+    _apply_wordlist(sorted_pos)
+    _apply_wordlist(sorted_neg)
 
     rating = max(1.0, min(5.0, score))
 
@@ -563,6 +608,11 @@ def compute_sentiment_distribution(comments: List[Dict]) -> Dict[str, int]:
     """计算情感分布"""
     dist = Counter()
     for c in comments:
+        analyzed = c.get('sentiment_analysis', {}).get('sentiment')
+        if analyzed in ('positive', 'neutral', 'negative'):
+            dist[analyzed] += 1
+            continue
+
         r = get_rating(c)
         if r >= 4.0:
             dist['positive'] += 1
