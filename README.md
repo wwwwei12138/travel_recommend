@@ -1,4 +1,3 @@
-
 # 旅游景点智能推荐系统
 
 基于图像识别与自然语言处理的旅游景点智能推荐系统，结合百度AI图像识别和DeepSeek大模型，为用户提供个性化的旅游推荐服务。
@@ -19,8 +18,8 @@
 |------|------|
 | Python 3.10+ | 主编程语言 |
 | FastAPI | Web框架，自动生成API文档 |
-| MySQL | 结构化数据存储 |
-| Redis | 热点数据缓存 |
+| MySQL 8.0 | 结构化数据存储 |
+| Redis 7 | 热点数据缓存 |
 | SQLAlchemy | ORM框架 |
 
 ### AI与NLP
@@ -38,24 +37,49 @@
 | Vite | 构建工具 |
 | Axios | HTTP请求 |
 
-
+### 部署
+| 技术 | 用途 |
+|------|------|
+| Docker | 容器化运行环境 |
+| Docker Compose | 多容器编排管理 |
+| Nginx | 前端静态文件托管与反向代理 |
 
 ## 快速开始
 
 ### 环境要求
 
-- Python 3.10+
-- Node.js 16+（前端）
-- MySQL 8.0（可选，初期可用文件存储）
+- Docker 24.0+ & Docker Compose 2.20+（推荐）
+- 或手动部署：Python 3.10+、Node.js 18+、MySQL 8.0、Redis 7.0
 - Git
 
-### 1. 克隆项目
+### 方式一：Docker 部署（推荐）
 
 ```bash
+# 1. 克隆项目
 git clone https://gitee.com/wwwwei12138/travel-recommend-system.git
+cd travel-recommend-system
+
+# 2. 配置环境变量
+# 编辑 backend/.env 文件，填入你的百度API Key 和 DeepSeek API Key
+
+# 3. 一键启动所有服务
+docker compose up -d
+
+# 4. 查看服务状态
+docker compose ps
+
+# 5. 访问服务
+# 前端页面: http://localhost
+# 后端API: http://localhost:8000
+# API文档: http://localhost:8000/docs
+
+# 6. 停止服务
+docker compose down
 ```
 
-### 2. 后端配置与启动
+### 方式二：手动部署
+
+#### 1. 后端配置与启动
 
 ```bash
 # 进入后端目录
@@ -83,7 +107,7 @@ uvicorn app:app --reload --port 8000
 
 后端启动后，访问 http://localhost:8000/docs 查看API文档。
 
-### 3. 前端配置与启动
+#### 2. 前端配置与启动
 
 ```bash
 # 打开新终端，进入前端目录
@@ -98,7 +122,7 @@ npm run dev
 
 前端启动后，访问 http://localhost:5173 即可使用系统。
 
-### 4. 同时启动两个服务
+#### 3. 服务地址一览
 
 | 服务 | 地址 | 端口 |
 |------|------|------|
@@ -119,6 +143,7 @@ npm run dev
 | POST | `/recommend/by-image` | 图像识别推荐 |
 | POST | `/recommend/by-text` | 文本推荐 |
 | GET | `/spot/{id}` | 景点详情 |
+| GET | `/spots` | 获取景点列表（分页） |
 | POST | `/chat` | AI智能问答 |
 | POST | `/moderate` | 内容审核 |
 | POST | `/ocr/parse` | OCR识别 |
@@ -143,7 +168,7 @@ BAIDU_APP_ID=你的AppID
 BAIDU_API_KEY=你的APIKey
 BAIDU_SECRET_KEY=你的SecretKey
 
-# 新增 DeepSeek 配置
+# DeepSeek 配置
 DEEPSEEK_API_KEY=你的DeepSeek_API_Key
 
 # 数据库配置
@@ -178,11 +203,11 @@ DEBUG=True
 
 本项目包含以下5份符合GB/T 8567标准的文档：
 
-1. [需求分析文档](docs/requirements/需求分析说明书.md)
-2. [系统总体设计文档](docs/design/系统总体设计说明书.md)
-3. [数据库设计文档](docs/database/数据库设计说明书.md)
-4. [详细设计文档](docs/detail/详细设计说明书.md)
-5. [项目管理文档](docs/project/项目管理文档.md)
+1. [需求分析文档](docs/需求分析文档.md)
+2. [系统总体设计文档](docs/系统总体设计文档.md)
+3. [数据库设计文档](docs/数据库设计文档.md)
+4. [详细设计说明文档](docs/详细设计说明文档.md)
+5. [项目管理文档](docs/项目管理文档.md)
 
 ## 常见问题
 
@@ -195,3 +220,5 @@ DEBUG=True
 ### Q3：DeepSeek API返回余额不足？
 登录DeepSeek平台充值或激活免费额度，价格极低。
 
+### Q4：Docker启动后无法访问？
+确保Docker Desktop已启动，且端口（80、8000、3306、6379）未被占用。可执行 `docker compose logs` 查看详细日志。
