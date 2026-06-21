@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="840" viewBox="0 0 1240 840">
+  <defs>
+    <style>
+      .title { font: 700 30px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .actor { font: 16px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .boundary { fill: #f8fafc; stroke: #64748b; stroke-width: 2; stroke-dasharray: 8 6; rx: 18; }
+      .uc { fill: #ffffff; stroke: #5b8def; stroke-width: 2; }
+      .admin { fill: #fff7e6; stroke: #e6a700; stroke-width: 2; }
+      .text { font: 14px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .line { stroke: #64748b; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+  <rect width="1240" height="840" fill="#ffffff"/>
+  <text x="620" y="48" text-anchor="middle" class="title">旅游景点智能推荐系统用例图</text>
+  <rect x="250" y="90" width="740" height="690" class="boundary"/>
+  <text x="620" y="124" text-anchor="middle" class="actor">系统边界</text>
+
+  <g transform="translate(80 170)">
+    <circle cx="40" cy="28" r="24" fill="#e8f1ff" stroke="#5b8def" stroke-width="2"/>
+    <line x1="40" y1="52" x2="40" y2="130" class="line"/>
+    <line x1="4" y1="82" x2="76" y2="82" class="line"/>
+    <line x1="40" y1="130" x2="10" y2="182" class="line"/>
+    <line x1="40" y1="130" x2="70" y2="182" class="line"/>
+    <text x="40" y="214" text-anchor="middle" class="actor">游客</text>
+  </g>
+  <g transform="translate(80 470)">
+    <circle cx="40" cy="28" r="24" fill="#e9f8ef" stroke="#2fb66d" stroke-width="2"/>
+    <line x1="40" y1="52" x2="40" y2="130" class="line"/>
+    <line x1="4" y1="82" x2="76" y2="82" class="line"/>
+    <line x1="40" y1="130" x2="10" y2="182" class="line"/>
+    <line x1="40" y1="130" x2="70" y2="182" class="line"/>
+    <text x="40" y="214" text-anchor="middle" class="actor">注册用户</text>
+  </g>
+  <g transform="translate(1080 320)">
+    <circle cx="40" cy="28" r="24" fill="#fff7e6" stroke="#e6a700" stroke-width="2"/>
+    <line x1="40" y1="52" x2="40" y2="130" class="line"/>
+    <line x1="4" y1="82" x2="76" y2="82" class="line"/>
+    <line x1="40" y1="130" x2="10" y2="182" class="line"/>
+    <line x1="40" y1="130" x2="70" y2="182" class="line"/>
+    <text x="40" y="214" text-anchor="middle" class="actor">管理员</text>
+  </g>
+
+  <ellipse cx="430" cy="190" rx="105" ry="34" class="uc"/><text x="430" y="196" text-anchor="middle" class="text">浏览热门景点</text>
+  <ellipse cx="690" cy="190" rx="105" ry="34" class="uc"/><text x="690" y="196" text-anchor="middle" class="text">查看景点详情</text>
+  <ellipse cx="430" cy="292" rx="105" ry="34" class="uc"/><text x="430" y="298" text-anchor="middle" class="text">文本搜索推荐</text>
+  <ellipse cx="690" cy="292" rx="105" ry="34" class="uc"/><text x="690" y="298" text-anchor="middle" class="text">图片识别推荐</text>
+  <ellipse cx="430" cy="394" rx="105" ry="34" class="uc"/><text x="430" y="400" text-anchor="middle" class="text">查看路线/美食</text>
+  <ellipse cx="690" cy="394" rx="105" ry="34" class="uc"/><text x="690" y="400" text-anchor="middle" class="text">查看评论</text>
+  <ellipse cx="430" cy="496" rx="105" ry="34" class="uc"/><text x="430" y="502" text-anchor="middle" class="text">登录/退出</text>
+  <ellipse cx="690" cy="496" rx="105" ry="34" class="uc"/><text x="690" y="502" text-anchor="middle" class="text">收藏景点</text>
+  <ellipse cx="430" cy="598" rx="105" ry="34" class="uc"/><text x="430" y="604" text-anchor="middle" class="text">发表评论</text>
+  <ellipse cx="690" cy="598" rx="105" ry="34" class="uc"/><text x="690" y="604" text-anchor="middle" class="text">查看历史记录</text>
+  <ellipse cx="560" cy="700" rx="130" ry="34" class="uc"/><text x="560" y="706" text-anchor="middle" class="text">添加路线/美食推荐</text>
+
+  <ellipse cx="900" cy="255" rx="94" ry="32" class="admin"/><text x="900" y="261" text-anchor="middle" class="text">景点信息管理</text>
+  <ellipse cx="900" cy="355" rx="94" ry="32" class="admin"/><text x="900" y="361" text-anchor="middle" class="text">评论审核管理</text>
+  <ellipse cx="900" cy="455" rx="94" ry="32" class="admin"/><text x="900" y="461" text-anchor="middle" class="text">用户管理</text>
+
+  <line x1="156" y1="252" x2="325" y2="190" class="line"/>
+  <line x1="156" y1="252" x2="585" y2="190" class="line"/>
+  <line x1="156" y1="252" x2="325" y2="292" class="line"/>
+  <line x1="156" y1="252" x2="585" y2="292" class="line"/>
+  <line x1="156" y1="252" x2="325" y2="394" class="line"/>
+  <line x1="156" y1="552" x2="325" y2="496" class="line"/>
+  <line x1="156" y1="552" x2="585" y2="496" class="line"/>
+  <line x1="156" y1="552" x2="325" y2="598" class="line"/>
+  <line x1="156" y1="552" x2="585" y2="598" class="line"/>
+  <line x1="156" y1="552" x2="430" y2="700" class="line"/>
+  <line x1="1084" y1="452" x2="994" y2="255" class="line"/>
+  <line x1="1084" y1="452" x2="994" y2="355" class="line"/>
+  <line x1="1084" y1="452" x2="994" y2="455" class="line"/>
+</svg>
