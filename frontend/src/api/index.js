@@ -14,16 +14,20 @@ const TIMEOUT = 10000;
 const request = async (url, options = {}) => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT);
+  const isFormData = options.body instanceof FormData;
+  const headers = {
+    ...options.headers,
+  };
+
+  if (!isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
 
   try {
     const response = await fetch(`${BASE_URL}${url}`, {
       ...options,
       signal: controller.signal,
-      headers: {
-        ...options.headers,
-        "Content-Type":
-          options.body instanceof FormData ? undefined : "application/json",
-      },
+      headers,
     });
     clearTimeout(timeoutId);
 
@@ -38,6 +42,64 @@ const request = async (url, options = {}) => {
     }
     return { code: 500, success: false, message: error.message || "请求失败" };
   }
+};
+
+const toCamelSpot = (spot = {}) => ({
+  ...spot,
+  imageUrl: spot.imageUrl || spot.image_url || "",
+  buyUrl: spot.buyUrl || spot.buy_url || "",
+  openingHours: spot.openingHours || spot.opening_hours || "",
+  intro: spot.intro || spot.description || "",
+  tags: Array.isArray(spot.tags) ? spot.tags : [],
+  rating: spot.rating ?? 0,
+  reviews: spot.reviews ?? 0,
+  price: spot.price ?? 0,
+});
+
+const normalizeResponse = (res) => ({
+  ...res,
+  success: res?.success ?? res?.code === 200,
+});
+
+const normalizeRecommendationResponse = (res) => {
+  const normalized = normalizeResponse(res);
+  const recommendations = normalized.data?.recommendations || normalized.data?.results || [];
+  const results = recommendations.map((item) =>
+    toCamelSpot({
+      ...item,
+      matchReason: item.matchReason || item.match_reason || "",
+      confidence: item.confidence ?? normalized.data?.confidence ?? 0,
+    }),
+  );
+
+  return {
+    ...normalized,
+    data: {
+      ...normalized.data,
+      results,
+      total: normalized.data?.total ?? results.length,
+    },
+  };
+};
+
+const normalizeSpotDetailResponse = (res) => {
+  const normalized = normalizeResponse(res);
+  return {
+    ...normalized,
+    data: normalized.data ? toCamelSpot(normalized.data) : normalized.data,
+  };
+};
+
+const normalizeSpotListResponse = (res) => {
+  const normalized = normalizeResponse(res);
+  const list = Array.isArray(normalized.data)
+    ? normalized.data
+    : normalized.data?.spots || normalized.data?.results || [];
+
+  return {
+    ...normalized,
+    data: list.map(toCamelSpot),
+  };
 };
 
 // ==================== 导入 Mock 数据（用于开发阶段） ====================
@@ -56,24 +118,26 @@ export const recByImage = async (formData) => {
   if (USE_MOCK) {
     return mockRecByImage(formData);
   }
-  return request("/rec_by_image", {
+  const res = await request("/recommend/by-image", {
     method: "POST",
     body: formData,
   });
+  return normalizeRecommendationResponse(res);
 };
 
 // ==================== 文本推荐接口 ====================
 // 请求方式：POST
-// 参数：{ keyword: string }
+// 参数：{ query: string }
 // 返回：推荐景点列表
-export const recByText = async (keyword) => {
+export const recByText = async (query) => {
   if (USE_MOCK) {
-    return mockRecByText(keyword);
+    return mockRecByText(query);
   }
-  return request("/rec_by_text", {
+  const res = await request("/recommend/by-text", {
     method: "POST",
-    body: JSON.stringify({ keyword }),
+    body: JSON.stringify({ query }),
   });
+  return normalizeRecommendationResponse(res);
 };
 
 // ==================== 景点详情接口 ====================
@@ -84,9 +148,10 @@ export const getSpotDetail = async (id) => {
   if (USE_MOCK) {
     return mockGetSpotDetail(id);
   }
-  return request(`/spot/${id}`, {
+  const res = await request(`/spot/${id}`, {
     method: "GET",
   });
+  return normalizeSpotDetailResponse(res);
 };
 
 // ==================== 热门景点接口 ====================
@@ -96,7 +161,8 @@ export const getHotSpots = async () => {
   if (USE_MOCK) {
     return mockGetHotSpots();
   }
-  return request("/hot_spots", {
+  const res = await request("/spots", {
     method: "GET",
   });
+  return normalizeSpotListResponse(res);
 };
