@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720">
+  <defs>
+    <style>
+      .title { font: 700 30px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .actor { font: 16px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .usecase { font: 15px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .note { font: 13px "Microsoft YaHei", "SimHei", sans-serif; fill: #526070; }
+      .boundary { fill: #f8fafc; stroke: #64748b; stroke-width: 2; stroke-dasharray: 8 6; rx: 18; }
+      .ellipse { fill: #ffffff; stroke: #5b8def; stroke-width: 2; }
+      .line { stroke: #64748b; stroke-width: 2; fill: none; }
+      .dash { stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
+    </style>
+  </defs>
+  <rect width="1120" height="720" fill="#ffffff"/>
+  <text x="560" y="48" text-anchor="middle" class="title">首页模块用例图</text>
+
+  <rect x="270" y="90" width="760" height="560" class="boundary"/>
+  <text x="650" y="122" text-anchor="middle" class="actor">景点推荐系统：首页模块</text>
+
+  <circle cx="108" cy="238" r="28" fill="#e8f1ff" stroke="#5b8def" stroke-width="2"/>
+  <line x1="108" y1="266" x2="108" y2="348" class="line"/>
+  <line x1="64" y1="300" x2="152" y2="300" class="line"/>
+  <line x1="108" y1="348" x2="72" y2="408" class="line"/>
+  <line x1="108" y1="348" x2="144" y2="408" class="line"/>
+  <text x="108" y="438" text-anchor="middle" class="actor">游客</text>
+
+  <circle cx="108" cy="512" r="28" fill="#e9f8ef" stroke="#2fb66d" stroke-width="2"/>
+  <line x1="108" y1="540" x2="108" y2="622" class="line"/>
+  <line x1="64" y1="574" x2="152" y2="574" class="line"/>
+  <line x1="108" y1="622" x2="72" y2="682" class="line"/>
+  <line x1="108" y1="622" x2="144" y2="682" class="line"/>
+  <text x="108" y="704" text-anchor="middle" class="actor">注册用户</text>
+
+  <ellipse cx="470" cy="178" rx="118" ry="38" class="ellipse"/>
+  <text x="470" y="184" text-anchor="middle" class="usecase">浏览热门景点</text>
+
+  <ellipse cx="750" cy="178" rx="122" ry="38" class="ellipse"/>
+  <text x="750" y="184" text-anchor="middle" class="usecase">搜索景点/目的地</text>
+
+  <ellipse cx="470" cy="294" rx="118" ry="38" class="ellipse"/>
+  <text x="470" y="300" text-anchor="middle" class="usecase">进入拍照识景</text>
+
+  <ellipse cx="750" cy="294" rx="118" ry="38" class="ellipse"/>
+  <text x="750" y="300" text-anchor="middle" class="usecase">进入文本推荐</text>
+
+  <ellipse cx="470" cy="410" rx="118" ry="38" class="ellipse"/>
+  <text x="470" y="416" text-anchor="middle" class="usecase">查看景点详情</text>
+
+  <ellipse cx="750" cy="410" rx="118" ry="38" class="ellipse"/>
+  <text x="750" y="416" text-anchor="middle" class="usecase">查看历史记录</text>
+
+  <ellipse cx="470" cy="526" rx="118" ry="38" class="ellipse"/>
+  <text x="470" y="532" text-anchor="middle" class="usecase">收藏景点</text>
+
+  <ellipse cx="750" cy="526" rx="118" ry="38" class="ellipse"/>
+  <text x="750" y="532" text-anchor="middle" class="usecase">管理本地记录</text>
+
+  <line x1="152" y1="300" x2="352" y2="178" class="line"/>
+  <line x1="152" y1="300" x2="628" y2="178" class="line"/>
+  <line x1="152" y1="300" x2="352" y2="294" class="line"/>
+  <line x1="152" y1="300" x2="628" y2="294" class="line"/>
+  <line x1="152" y1="300" x2="352" y2="410" class="line"/>
+
+  <line x1="152" y1="574" x2="632" y2="410" class="line"/>
+  <line x1="152" y1="574" x2="352" y2="526" class="line"/>
+  <line x1="152" y1="574" x2="632" y2="526" class="line"/>
+
+  <path d="M470 372 C470 350,470 334,470 332" class="dash"/>
+  <text x="510" y="356" class="note">点击景点卡片</text>
+  <path d="M750 488 C750 466,750 450,750 448" class="dash"/>
+  <text x="790" y="472" class="note">登录后同步，未登录本地存储</text>
+</svg>

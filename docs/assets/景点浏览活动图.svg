@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="900" viewBox="0 0 1180 900">
+  <defs>
+    <style>
+      .title { font: 700 30px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .lane { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+      .lane-title { font: 700 18px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .node { fill: #ffffff; stroke: #5b8def; stroke-width: 2; rx: 12; }
+      .decision { fill: #fff7e6; stroke: #e6a700; stroke-width: 2; }
+      .text { font: 15px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .small { font: 13px "Microsoft YaHei", "SimHei", sans-serif; fill: #526070; }
+      .line { stroke: #64748b; stroke-width: 2; fill: none; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect width="1180" height="900" fill="#ffffff"/>
+  <text x="590" y="48" text-anchor="middle" class="title">景点浏览流程活动图</text>
+
+  <rect x="60" y="86" width="320" height="760" class="lane"/>
+  <rect x="380" y="86" width="380" height="760" class="lane"/>
+  <rect x="760" y="86" width="360" height="760" class="lane"/>
+  <text x="220" y="120" text-anchor="middle" class="lane-title">用户</text>
+  <text x="570" y="120" text-anchor="middle" class="lane-title">前端页面</text>
+  <text x="940" y="120" text-anchor="middle" class="lane-title">后端/数据服务</text>
+
+  <circle cx="220" cy="165" r="18" fill="#172033"/>
+  <rect x="145" y="220" width="150" height="54" class="node"/>
+  <text x="220" y="253" text-anchor="middle" class="text">进入首页</text>
+
+  <rect x="485" y="220" width="170" height="54" class="node"/>
+  <text x="570" y="253" text-anchor="middle" class="text">加载热门景点</text>
+
+  <polygon points="570,330 648,382 570,434 492,382" class="decision"/>
+  <text x="570" y="378" text-anchor="middle" class="text">有缓存?</text>
+  <text x="570" y="398" text-anchor="middle" class="small">LocalStorage/内存</text>
+
+  <rect x="850" y="356" width="180" height="54" class="node"/>
+  <text x="940" y="389" text-anchor="middle" class="text">请求景点列表接口</text>
+
+  <rect x="485" y="492" width="170" height="54" class="node"/>
+  <text x="570" y="525" text-anchor="middle" class="text">展示景点卡片</text>
+
+  <rect x="145" y="492" width="150" height="54" class="node"/>
+  <text x="220" y="525" text-anchor="middle" class="text">点击景点</text>
+
+  <rect x="485" y="610" width="170" height="54" class="node"/>
+  <text x="570" y="643" text-anchor="middle" class="text">请求景点详情</text>
+
+  <rect x="850" y="610" width="180" height="54" class="node"/>
+  <text x="940" y="643" text-anchor="middle" class="text">查询景点详情</text>
+
+  <polygon points="570,716 648,768 570,820 492,768" class="decision"/>
+  <text x="570" y="764" text-anchor="middle" class="text">加载成功?</text>
+  <text x="570" y="784" text-anchor="middle" class="small">含空/错误判断</text>
+
+  <rect x="850" y="742" width="180" height="54" class="node"/>
+  <text x="940" y="775" text-anchor="middle" class="text">返回错误/空状态</text>
+
+  <rect x="145" y="742" width="150" height="54" class="node"/>
+  <text x="220" y="775" text-anchor="middle" class="text">查看详情页</text>
+
+  <path d="M220 183 L220 220" class="line" marker-end="url(#arrow)"/>
+  <path d="M295 247 L485 247" class="line" marker-end="url(#arrow)"/>
+  <path d="M570 274 L570 330" class="line" marker-end="url(#arrow)"/>
+  <path d="M648 382 L850 382" class="line" marker-end="url(#arrow)"/>
+  <text x="724" y="368" class="small">否</text>
+  <path d="M940 410 C940 470,655 470,655 519" class="line" marker-end="url(#arrow)"/>
+  <path d="M570 434 L570 492" class="line" marker-end="url(#arrow)"/>
+  <text x="582" y="462" class="small">是</text>
+  <path d="M485 519 L295 519" class="line" marker-end="url(#arrow)"/>
+  <path d="M295 519 L485 637" class="line" marker-end="url(#arrow)"/>
+  <path d="M655 637 L850 637" class="line" marker-end="url(#arrow)"/>
+  <path d="M850 637 C760 690,665 714,648 768" class="line" marker-end="url(#arrow)"/>
+  <path d="M648 768 L850 768" class="line" marker-end="url(#arrow)"/>
+  <text x="720" y="752" class="small">否</text>
+  <path d="M492 768 L295 768" class="line" marker-end="url(#arrow)"/>
+  <text x="398" y="752" class="small">是</text>
+
+  <rect x="84" y="830" width="1030" height="44" fill="#f1f5f9" stroke="#cbd5e1" rx="10"/>
+  <text x="100" y="858" class="small">详情页后续操作：查看路线/美食/评论；登录用户可收藏、发表评论、保存历史；异常时提示重试或返回首页。</text>
+</svg>
