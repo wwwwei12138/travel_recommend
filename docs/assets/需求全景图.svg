@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="760" viewBox="0 0 1180 760">
+  <defs>
+    <style>
+      .title { font: 700 30px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .subtitle { font: 16px "Microsoft YaHei", "SimHei", sans-serif; fill: #526070; }
+      .box-title { font: 700 20px "Microsoft YaHei", "SimHei", sans-serif; fill: #172033; }
+      .text { font: 15px "Microsoft YaHei", "SimHei", sans-serif; fill: #334155; }
+      .small { font: 13px "Microsoft YaHei", "SimHei", sans-serif; fill: #526070; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 14; }
+      .blue { fill: #e8f1ff; stroke: #5b8def; }
+      .green { fill: #e9f8ef; stroke: #2fb66d; }
+      .yellow { fill: #fff5db; stroke: #e6a700; }
+      .purple { fill: #f0eaff; stroke: #8b5cf6; }
+      .red { fill: #ffecec; stroke: #ef6262; }
+      .line { stroke: #94a3b8; stroke-width: 2; fill: none; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#94a3b8" />
+    </marker>
+  </defs>
+
+  <rect width="1180" height="760" fill="#f8fafc"/>
+  <text x="590" y="48" text-anchor="middle" class="title">旅游景点智能推荐系统需求全景图</text>
+  <text x="590" y="78" text-anchor="middle" class="subtitle">从用户入口、推荐能力、内容服务、数据支撑和工程约束五个层面组织需求</text>
+
+  <rect x="430" y="112" width="320" height="86" class="card blue"/>
+  <text x="590" y="148" text-anchor="middle" class="box-title">用户入口层</text>
+  <text x="590" y="174" text-anchor="middle" class="text">首页 / 搜索 / 拍照识景 / 历史记录 / 详情页</text>
+
+  <rect x="64" y="252" width="220" height="210" class="card green"/>
+  <text x="174" y="288" text-anchor="middle" class="box-title">首页浏览</text>
+  <text x="92" y="322" class="text">• 热门景点推荐</text>
+  <text x="92" y="350" class="text">• 功能入口导航</text>
+  <text x="92" y="378" class="text">• 搜索框和热门标签</text>
+  <text x="92" y="406" class="text">• 加载/空状态提示</text>
+  <text x="92" y="434" class="small">对应 FR-01、FR-02</text>
+
+  <rect x="332" y="252" width="220" height="210" class="card yellow"/>
+  <text x="442" y="288" text-anchor="middle" class="box-title">智能推荐</text>
+  <text x="360" y="322" class="text">• 文本偏好识别</text>
+  <text x="360" y="350" class="text">• 图片地标识别</text>
+  <text x="360" y="378" class="text">• 评论情感分析</text>
+  <text x="360" y="406" class="text">• 标签/相似度排序</text>
+  <text x="360" y="434" class="small">对应 FR-03、FR-04</text>
+
+  <rect x="600" y="252" width="220" height="210" class="card purple"/>
+  <text x="710" y="288" text-anchor="middle" class="box-title">景点内容服务</text>
+  <text x="628" y="322" class="text">• 景点详情</text>
+  <text x="628" y="350" class="text">• 路线推荐</text>
+  <text x="628" y="378" class="text">• 周边美食</text>
+  <text x="628" y="406" class="text">• 用户评论与回复</text>
+  <text x="628" y="434" class="small">对应 FR-05、FR-06、FR-07</text>
+
+  <rect x="868" y="252" width="248" height="210" class="card red"/>
+  <text x="992" y="288" text-anchor="middle" class="box-title">用户与数据管理</text>
+  <text x="896" y="322" class="text">• 登录/注册与用户资料</text>
+  <text x="896" y="350" class="text">• 收藏与浏览历史</text>
+  <text x="896" y="378" class="text">• 搜索/识别记录</text>
+  <text x="896" y="406" class="text">• 用户偏好沉淀</text>
+  <text x="896" y="434" class="small">对应 FR-08、FR-09、FR-10</text>
+
+  <path d="M590 198 L174 252" class="line" marker-end="url(#arrow)"/>
+  <path d="M590 198 L442 252" class="line" marker-end="url(#arrow)"/>
+  <path d="M590 198 L710 252" class="line" marker-end="url(#arrow)"/>
+  <path d="M590 198 L992 252" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="64" y="532" width="1052" height="132" class="card"/>
+  <text x="590" y="568" text-anchor="middle" class="box-title">非功能与工程约束</text>
+  <text x="100" y="606" class="text">性能：首屏 ≤2s，搜索 ≤1s，图片识别 ≤3s</text>
+  <text x="100" y="636" class="text">可用性：移动端适配、3步内完成主要操作、大字体与清晰提示</text>
+  <text x="480" y="606" class="text">安全合规：最小化采集、Token认证、评论审核、隐私保护</text>
+  <text x="480" y="636" class="text">社会影响：降低出行门槛、避免过度旅游、推荐小众景点分流</text>
+  <text x="836" y="606" class="text">环境优化：图片压缩、懒加载、缓存、减少重复请求</text>
+  <text x="836" y="636" class="text">文化责任：景点介绍准确、尊重地方文化、避免误导性推荐</text>
+</svg>
