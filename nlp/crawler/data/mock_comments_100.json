@@ -1,0 +1,1002 @@
+[
+  {
+    "poi_id": "75595",
+    "comment_id": 900000025,
+    "user_name": "小李",
+    "content": "张导讲得太精彩了，全程3小时一点都不觉得累",
+    "rating": 4.5,
+    "date": "2025-05-21",
+    "auto_rating": 4.5,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000092,
+    "user_name": "游客甲",
+    "content": "周边交通太堵了，打车很难",
+    "rating": 2.0,
+    "date": "2025-08-20",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000018,
+    "user_name": "老王",
+    "content": "角楼的建筑工艺太精美了，每一个细节都值得细看",
+    "rating": 5.0,
+    "date": "2025-03-16",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000041,
+    "user_name": "小李",
+    "content": "下午的阳光洒在红墙上特别美，拍照绝了",
+    "rating": 5.0,
+    "date": "2025-10-19",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000029,
+    "user_name": "小李",
+    "content": "学生票半价，对学生很友好",
+    "rating": 4.0,
+    "date": "2025-12-02",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000037,
+    "user_name": "张先生",
+    "content": "语音导览器很好用，讲解很详细",
+    "rating": 5.0,
+    "date": "2025-03-04",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000090,
+    "user_name": "路人乙",
+    "content": "地铁站出来要走很久，腿都走断了",
+    "rating": 2.0,
+    "date": "2025-07-16",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000043,
+    "user_name": "背包客C",
+    "content": "讲解和游览结合得很好，既看了风景又学了历史",
+    "rating": 4.0,
+    "date": "2025-08-12",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000016,
+    "user_name": "王女士",
+    "content": "钟表馆的展品太精美了，每一个都是艺术品",
+    "rating": 4.5,
+    "date": "2025-02-07",
+    "auto_rating": 4.5,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000096,
+    "user_name": "旅行者丁",
+    "content": "排队一小时参观五分钟，太坑了",
+    "rating": 1.0,
+    "date": "2025-04-18",
+    "auto_rating": 1.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000030,
+    "user_name": "张先生",
+    "content": "来北京必去的景点，名不虚传",
+    "rating": 5.0,
+    "date": "2025-01-20",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000064,
+    "user_name": "游客",
+    "content": "开放区域越来越少了，很多地方都在维修",
+    "rating": 2.0,
+    "date": "2025-02-26",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000070,
+    "user_name": "游客",
+    "content": "工作人员态度冷漠，问路都不搭理",
+    "rating": 2.0,
+    "date": "2025-02-18",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000047,
+    "user_name": "小红",
+    "content": "故宫的建筑太震撼了，红墙黄瓦，气势恢宏",
+    "rating": 5.0,
+    "date": "2025-01-05",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000053,
+    "user_name": "失望的人",
+    "content": "导游一直看手机，很不专业",
+    "rating": 2.0,
+    "date": "2025-05-19",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000087,
+    "user_name": "路人乙",
+    "content": "人太多了，完全是在人海中移动，什么都看不到",
+    "rating": 2.0,
+    "date": "2025-05-21",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000097,
+    "user_name": "路人乙",
+    "content": "排队排了两个小时才进去，体验极差",
+    "rating": 1.0,
+    "date": "2025-08-11",
+    "auto_rating": 1.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000072,
+    "user_name": "路人乙",
+    "content": "指示牌不清晰，在里面经常迷路",
+    "rating": 2.0,
+    "date": "2025-12-18",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000061,
+    "user_name": "失望的人",
+    "content": "游览路线设置不合理，走了很多回头路",
+    "rating": 2.0,
+    "date": "2025-05-03",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000066,
+    "user_name": "吐槽君",
+    "content": "餐饮又贵又难吃，建议自带干粮",
+    "rating": 2.0,
+    "date": "2025-10-27",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000060,
+    "user_name": "路人乙",
+    "content": "讲解器经常断连，体验很差",
+    "rating": 1.0,
+    "date": "2025-05-26",
+    "auto_rating": 1.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000089,
+    "user_name": "旅行者丁",
+    "content": "厕所排队太久了，卫生条件也一般",
+    "rating": 2.0,
+    "date": "2025-08-02",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000006,
+    "user_name": "小明",
+    "content": "秀才说导游温静老师嗓音温柔，讲解娓娓道来，让历史变得生动有趣",
+    "rating": 4.0,
+    "date": "2025-10-24",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000052,
+    "user_name": "过客",
+    "content": "景区内的水卖得太贵了，外面2块里面10块",
+    "rating": 1.8,
+    "date": "2025-01-07",
+    "auto_rating": 1.8,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000014,
+    "user_name": "小李",
+    "content": "王导的解说非常细致，连屋檐上的小兽都能讲出故事",
+    "rating": 4.0,
+    "date": "2025-05-02",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000057,
+    "user_name": "旅行者丁",
+    "content": "太拥挤了，旺季真的不适合来，全是人",
+    "rating": 2.0,
+    "date": "2025-03-25",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000077,
+    "user_name": "匿名用户",
+    "content": "检票口排了很长的队，管理混乱",
+    "rating": 2.0,
+    "date": "2025-03-28",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000067,
+    "user_name": "游客甲",
+    "content": "讲解声音太小了，根本听不清",
+    "rating": 2.0,
+    "date": "2025-02-05",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000032,
+    "user_name": "王女士",
+    "content": "雪后的故宫银装素裹，像穿越回古代一样",
+    "rating": 4.0,
+    "date": "2025-11-07",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000074,
+    "user_name": "游客",
+    "content": "导游态度很差，问问题都不耐烦",
+    "rating": 1.0,
+    "date": "2025-02-15",
+    "auto_rating": 1.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000058,
+    "user_name": "过客",
+    "content": "排队排了两个小时才进去，体验极差",
+    "rating": 1.0,
+    "date": "2025-05-03",
+    "auto_rating": 1.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000083,
+    "user_name": "失望的人",
+    "content": "停车场离景区太远了，要走二十分钟",
+    "rating": 2.0,
+    "date": "2025-01-28",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000036,
+    "user_name": "张先生",
+    "content": "虽然是第二次来，但还是被震撼到了",
+    "rating": 5.0,
+    "date": "2025-04-23",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000081,
+    "user_name": "匿名用户",
+    "content": "门票太贵了，性价比不高",
+    "rating": 1.8,
+    "date": "2025-05-26",
+    "auto_rating": 1.8,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000059,
+    "user_name": "匿名用户",
+    "content": "里面人太多了，空气都不流通，很闷",
+    "rating": 2.0,
+    "date": "2025-04-12",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000088,
+    "user_name": "旅行者丁",
+    "content": "排队一小时参观五分钟，太坑了",
+    "rating": 1.0,
+    "date": "2025-09-01",
+    "auto_rating": 1.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000005,
+    "user_name": "王女士",
+    "content": "故宫的数字化体验做得很好，AR导览很有趣",
+    "rating": 5.0,
+    "date": "2025-01-17",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000050,
+    "user_name": "旅行者丁",
+    "content": "存包处太小了，行李箱都放不下",
+    "rating": 2.0,
+    "date": "2025-06-22",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000013,
+    "user_name": "老王",
+    "content": "拍照圣地，随便一拍都是大片",
+    "rating": 4.0,
+    "date": "2025-01-17",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000035,
+    "user_name": "小李",
+    "content": "赵老师对明清历史如数家珍，受益匪浅",
+    "rating": 4.0,
+    "date": "2025-04-16",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000080,
+    "user_name": "吐槽君",
+    "content": "全是旅游团，挤得水泄不通",
+    "rating": 2.0,
+    "date": "2025-09-12",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000012,
+    "user_name": "背包客C",
+    "content": "导游服务态度特别好，还帮我们拍照，非常贴心",
+    "rating": 4.0,
+    "date": "2025-07-08",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000076,
+    "user_name": "吐槽君",
+    "content": "请的导游一直推销自费项目，很烦",
+    "rating": 2.0,
+    "date": "2025-01-22",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000010,
+    "user_name": "张先生",
+    "content": "无论是建筑还是藏品都令人印象深刻",
+    "rating": 4.5,
+    "date": "2025-05-14",
+    "auto_rating": 4.5,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000017,
+    "user_name": "小李",
+    "content": "太和殿的壮观程度远超想象，真的是皇家气派",
+    "rating": 4.0,
+    "date": "2025-05-16",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000095,
+    "user_name": "游客",
+    "content": "游览路线设置不合理，走了很多回头路",
+    "rating": 2.0,
+    "date": "2025-06-05",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000085,
+    "user_name": "失望的人",
+    "content": "导游完全在赶时间，走马观花",
+    "rating": 2.0,
+    "date": "2025-11-12",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000056,
+    "user_name": "路人乙",
+    "content": "安排的导游水平太差了，很多历史知识都说错了",
+    "rating": 1.0,
+    "date": "2025-10-20",
+    "auto_rating": 1.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000001,
+    "user_name": "背包客C",
+    "content": "文创产品很有创意，买了几个冰箱贴做纪念",
+    "rating": 4.0,
+    "date": "2025-09-22",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000071,
+    "user_name": "失望的人",
+    "content": "轮椅数量太少，根本租不到",
+    "rating": 2.0,
+    "date": "2025-12-09",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000048,
+    "user_name": "张先生",
+    "content": "张导讲得太精彩了，全程3小时一点都不觉得累",
+    "rating": 4.5,
+    "date": "2025-05-09",
+    "auto_rating": 4.5,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000008,
+    "user_name": "小明",
+    "content": "跟着导游走比自己逛有意思多了，了解了很多历史细节",
+    "rating": 4.0,
+    "date": "2025-02-03",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000011,
+    "user_name": "小明",
+    "content": "秋天的故宫简直美翻了，银杏叶配红墙绝了",
+    "rating": 5.0,
+    "date": "2025-06-14",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000024,
+    "user_name": "游客A",
+    "content": "讲解员很幽默，全程笑声不断，孩子也很喜欢",
+    "rating": 4.3,
+    "date": "2025-08-20",
+    "auto_rating": 4.3,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000004,
+    "user_name": "张先生",
+    "content": "导游很耐心，老人小孩的问题都一一回答，点赞",
+    "rating": 4.0,
+    "date": "2025-01-02",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000079,
+    "user_name": "旅行者丁",
+    "content": "预约系统太复杂了，搞了半天才约上",
+    "rating": 2.0,
+    "date": "2025-06-26",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000039,
+    "user_name": "王女士",
+    "content": "非常不错的体验，不虚此行，强烈推荐",
+    "rating": 5.0,
+    "date": "2025-03-02",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000045,
+    "user_name": "旅行者B",
+    "content": "无论是建筑还是藏品都令人印象深刻",
+    "rating": 4.5,
+    "date": "2025-03-20",
+    "auto_rating": 4.5,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000019,
+    "user_name": "小红",
+    "content": "门口租了轮椅，景区对老人很友好",
+    "rating": 4.0,
+    "date": "2025-05-26",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000021,
+    "user_name": "张先生",
+    "content": "故宫的建筑太震撼了，红墙黄瓦，气势恢宏",
+    "rating": 5.0,
+    "date": "2025-01-05",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000075,
+    "user_name": "吐槽君",
+    "content": "里面很多场馆还要另外收费，感觉被坑了",
+    "rating": 1.0,
+    "date": "2025-09-09",
+    "auto_rating": 1.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000073,
+    "user_name": "游客甲",
+    "content": "暑期带孩子来简直灾难，人太多太热",
+    "rating": 2.0,
+    "date": "2025-12-12",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000068,
+    "user_name": "游客",
+    "content": "母婴室设施简陋，很不方便",
+    "rating": 2.0,
+    "date": "2025-08-16",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000044,
+    "user_name": "张先生",
+    "content": "故宫的每一处都透露出历史的厚重感，值得细细品味",
+    "rating": 4.0,
+    "date": "2025-11-14",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000022,
+    "user_name": "老王",
+    "content": "门票价格很合理，60块钱逛一天太值了",
+    "rating": 4.0,
+    "date": "2025-06-28",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000015,
+    "user_name": "游客A",
+    "content": "导游讲解非常专业，对故宫的历史了解很透彻，学到了很多知识",
+    "rating": 4.2,
+    "date": "2025-07-23",
+    "auto_rating": 4.2,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000051,
+    "user_name": "匿名用户",
+    "content": "休息的地方太少了，走累了连坐的地方都没有",
+    "rating": 2.0,
+    "date": "2025-11-21",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000063,
+    "user_name": "游客",
+    "content": "提前约好的导游临时换人，很不诚信",
+    "rating": 2.0,
+    "date": "2025-05-06",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000028,
+    "user_name": "王女士",
+    "content": "带孩子来感受历史文化，收获满满",
+    "rating": 4.5,
+    "date": "2025-09-11",
+    "auto_rating": 4.5,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000094,
+    "user_name": "失望的人",
+    "content": "特展还要额外买票，太贵了",
+    "rating": 1.8,
+    "date": "2025-02-12",
+    "auto_rating": 1.8,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000003,
+    "user_name": "旅行者B",
+    "content": "珍宝馆里的藏品精美绝伦，令人叹为观止",
+    "rating": 5.0,
+    "date": "2025-10-03",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000020,
+    "user_name": "游客A",
+    "content": "建议早点去，人少的时候体验更好",
+    "rating": 4.0,
+    "date": "2025-09-26",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000038,
+    "user_name": "小红",
+    "content": "中轴线上的建筑依次排开，气势磅礴",
+    "rating": 4.0,
+    "date": "2025-07-10",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000031,
+    "user_name": "背包客C",
+    "content": "御花园虽然不大但设计精巧，一步一景",
+    "rating": 4.0,
+    "date": "2025-06-19",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000033,
+    "user_name": "旅行者B",
+    "content": "故宫的文创雪糕好吃又好看，值得一试",
+    "rating": 5.0,
+    "date": "2025-07-08",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000055,
+    "user_name": "失望的人",
+    "content": "退票政策不合理，提前三天退票还要手续费",
+    "rating": 2.0,
+    "date": "2025-11-19",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000054,
+    "user_name": "路人乙",
+    "content": "下雨天路很滑，也没有防滑措施",
+    "rating": 2.0,
+    "date": "2025-02-22",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000026,
+    "user_name": "小红",
+    "content": "相比其他景点，故宫的门票真的很良心",
+    "rating": 4.0,
+    "date": "2025-08-22",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000065,
+    "user_name": "吐槽君",
+    "content": "人山人海，想拍张照片全是人头",
+    "rating": 2.0,
+    "date": "2025-03-08",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000093,
+    "user_name": "过客",
+    "content": "花了一百多请的讲解，讲得还不如语音导览器",
+    "rating": 2.0,
+    "date": "2025-03-04",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000000,
+    "user_name": "小红",
+    "content": "很满意这次故宫之行，推荐大家请个导游讲解",
+    "rating": 5.0,
+    "date": "2025-08-23",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000084,
+    "user_name": "游客",
+    "content": "景区广播太吵了，一直在循环播放注意事项",
+    "rating": 2.0,
+    "date": "2025-09-09",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000098,
+    "user_name": "游客",
+    "content": "导游一直看手机，很不专业",
+    "rating": 2.0,
+    "date": "2025-03-19",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000046,
+    "user_name": "小明",
+    "content": "故宫的文创雪糕好吃又好看，值得一试",
+    "rating": 5.0,
+    "date": "2025-01-05",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000034,
+    "user_name": "王女士",
+    "content": "淡季来门票便宜，人又少，体验很好",
+    "rating": 4.0,
+    "date": "2025-06-11",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000002,
+    "user_name": "小李",
+    "content": "年票很划算，一年可以来好几次",
+    "rating": 4.3,
+    "date": "2025-11-01",
+    "auto_rating": 4.3,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000099,
+    "user_name": "过客",
+    "content": "导游带错路了，白白多走了半小时",
+    "rating": 2.0,
+    "date": "2025-05-17",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000091,
+    "user_name": "旅行者丁",
+    "content": "节假日千万别来，人挤人太难受了",
+    "rating": 1.2,
+    "date": "2025-02-16",
+    "auto_rating": 1.2,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000042,
+    "user_name": "小明",
+    "content": "网上预约很方便，刷身份证直接进去，效率很高",
+    "rating": 4.0,
+    "date": "2025-06-19",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000009,
+    "user_name": "小红",
+    "content": "乾清宫的金砖地面太精致了，不愧是皇家宫殿",
+    "rating": 4.0,
+    "date": "2025-01-26",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000062,
+    "user_name": "路人乙",
+    "content": "安检太严格了，排队排了很久",
+    "rating": 2.0,
+    "date": "2025-08-09",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000023,
+    "user_name": "游客A",
+    "content": "游览路线规划得很好，半天时间刚好逛完",
+    "rating": 4.0,
+    "date": "2025-06-02",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000086,
+    "user_name": "匿名用户",
+    "content": "导游带错路了，白白多走了半小时",
+    "rating": 2.0,
+    "date": "2025-07-08",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000078,
+    "user_name": "过客",
+    "content": "遮阳的地方太少，大太阳底下晒死了",
+    "rating": 2.0,
+    "date": "2025-06-06",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000049,
+    "user_name": "背包客C",
+    "content": "角楼的建筑工艺太精美了，每一个细节都值得细看",
+    "rating": 5.0,
+    "date": "2025-09-24",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000007,
+    "user_name": "旅行者B",
+    "content": "李导知识渊博，每个宫殿背后的故事都讲得很清楚",
+    "rating": 4.0,
+    "date": "2025-03-17",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000069,
+    "user_name": "游客甲",
+    "content": "导游讲解太敷衍了，全程念稿子一样",
+    "rating": 2.0,
+    "date": "2025-11-20",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000082,
+    "user_name": "路人乙",
+    "content": "文创产品价格虚高，一个小钥匙扣卖几十块",
+    "rating": 2.0,
+    "date": "2025-11-01",
+    "auto_rating": 2.0,
+    "sentiment": "negative"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000040,
+    "user_name": "背包客C",
+    "content": "完美的旅行体验，故宫不愧是世界文化遗产",
+    "rating": 5.0,
+    "date": "2025-01-20",
+    "auto_rating": 5.0,
+    "sentiment": "positive"
+  },
+  {
+    "poi_id": "75595",
+    "comment_id": 900000027,
+    "user_name": "小明",
+    "content": "去了一次还想再去，每次都有新发现",
+    "rating": 4.0,
+    "date": "2025-07-27",
+    "auto_rating": 4.0,
+    "sentiment": "positive"
+  }
+]
