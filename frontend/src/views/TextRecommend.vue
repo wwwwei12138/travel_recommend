@@ -64,62 +64,95 @@
         <p>正在搜索景点...</p>
       </div>
 
-      <!-- ==================== 搜索结果列表 ==================== -->
-      <div class="result-section" v-else-if="searchResults.length > 0">
-        <div class="result-header">
-          <h3>📋 搜索结果</h3>
-          <span>共找到 {{ total }} 个相关景点</span>
+      <!-- ==================== 搜索结果 ==================== -->
+      <div class="result-section" v-else-if="searched">
+        <div class="ai-panel" v-if="aiAnswer">
+          <h3>AI 总结推荐</h3>
+          <p>{{ aiAnswer }}</p>
         </div>
-        <div class="spot-list">
-          <div
-            class="spot-card"
-            v-for="item in searchResults"
-            :key="item.id"
-            @click="goToDetail(item.id)"
-          >
-            <div class="card-image">
-              <img :src="item.imageUrl" :alt="item.name" loading="lazy" />
-              <div class="rating-badge">⭐ {{ item.rating }}</div>
+
+        <div
+          class="nlp-panel"
+          v-if="nlpKeywords.length || nlpIntents.length || nlpSentiment"
+        >
+          <div class="nlp-row" v-if="nlpKeywords.length">
+            <span class="nlp-label">关键词</span>
+            <div class="chip-list">
+              <span v-for="word in nlpKeywords" :key="word">{{ word }}</span>
             </div>
-            <div class="card-info">
-              <h3>{{ item.name }}</h3>
-              <p class="intro">{{ item.intro.substring(0, 60) }}...</p>
-              <div class="tags">
-                <span v-for="tag in item.tags.slice(0, 3)" :key="tag">{{
-                  tag
-                }}</span>
+          </div>
+          <div class="nlp-row" v-if="nlpIntents.length">
+            <span class="nlp-label">意图</span>
+            <div class="chip-list">
+              <span v-for="intent in nlpIntents" :key="intent">{{
+                intent
+              }}</span>
+            </div>
+          </div>
+          <div class="nlp-row" v-if="nlpSentiment">
+            <span class="nlp-label">情感</span>
+            <div class="chip-list">
+              <span>{{ nlpSentiment }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="searchResults.length > 0">
+          <div class="result-header">
+            <h3>推荐景点</h3>
+            <span>共找到 {{ total }} 个相关景点</span>
+          </div>
+          <div class="spot-list">
+            <div
+              class="spot-card"
+              v-for="item in searchResults"
+              :key="item.id"
+              @click="goToDetail(item.id)"
+            >
+              <div class="card-image">
+                <img :src="item.imageUrl" :alt="item.name" loading="lazy" />
+                <div class="rating-badge">⭐ {{ item.rating }}</div>
               </div>
-              <div class="card-footer">
-                <span class="price">{{
-                  item.price === 0 ? "免费" : "¥" + item.price
-                }}</span>
-                <span class="reviews">{{ item.reviews }}条评论</span>
+              <div class="card-info">
+                <h3>{{ item.name }}</h3>
+                <p class="intro">{{ shortText(item.intro, 60) }}</p>
+                <p class="match-reason" v-if="item.matchReason">
+                  {{ item.matchReason }}
+                </p>
+                <div class="tags">
+                  <span v-for="tag in item.tags.slice(0, 3)" :key="tag">{{
+                    tag
+                  }}</span>
+                </div>
+                <div class="card-footer">
+                  <span class="price">{{
+                    item.price === 0 ? "免费" : "¥" + item.price
+                  }}</span>
+                  <span class="reviews">{{ item.reviews }}条评论</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- ==================== 无数据缺省页面 ==================== -->
-      <div
-        class="empty-state"
-        v-else-if="searched && searchResults.length === 0"
-      >
-        <div class="empty-icon">🔍</div>
-        <p>未找到相关景点</p>
-        <p class="hint">试试其他关键词吧~ 如：故宫、长城、西湖</p>
-        <div class="suggest-tags">
-          <span
-            class="suggest-tag"
-            v-for="tag in suggestTags"
-            :key="tag"
-            @click="
-              keyword = tag;
-              handleSearch();
-            "
-          >
-            {{ tag }}
-          </span>
+        <!-- ==================== 无数据缺省页面 ==================== -->
+        <div class="empty-state compact" v-else>
+          <div class="empty-icon">🔍</div>
+          <p>{{ errorMessage || "暂无匹配结果，可尝试更换关键词" }}</p>
+          <p class="hint">试试其他关键词吧~ 如：故宫、长城、西湖</p>
+          <div class="suggest-tags">
+            <span
+              class="suggest-tag"
+              v-for="tag in suggestTags"
+              :key="tag"
+              @click="
+                keyword = tag;
+                handleSearch();
+              "
+            >
+              {{ tag }}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -156,7 +189,7 @@
 import { ref, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import Header from "@/components/Header.vue";
-import { recByText } from "@/api/index.js";
+import { smartRecommend } from "@/api/index.js";
 
 const router = useRouter();
 const route = useRoute();
@@ -168,6 +201,11 @@ const total = ref(0); // 结果总数
 const loading = ref(false); // 加载状态
 const searched = ref(false); // 是否已搜索过
 const searchHistoryList = ref([]); // 搜索历史
+const aiAnswer = ref("");
+const nlpKeywords = ref([]);
+const nlpIntents = ref([]);
+const nlpSentiment = ref("");
+const errorMessage = ref("");
 
 // 热门搜索标签
 const hotTags = [
@@ -260,11 +298,16 @@ const handleInput = () => {
   // 输入时不自动搜索，只清空搜索结果（可选）
 };
 
+const shortText = (text = "", maxLength = 60) => {
+  const value = String(text || "");
+  return value.length > maxLength ? `${value.slice(0, maxLength)}...` : value;
+};
+
 // ==================== 核心搜索功能 ====================
 const handleSearch = async () => {
   const searchKeyword = keyword.value.trim();
   if (!searchKeyword) {
-    alert("请输入搜索关键词");
+    alert("查询内容不能为空");
     return;
   }
 
@@ -273,33 +316,49 @@ const handleSearch = async () => {
 
   loading.value = true;
   searched.value = true;
+  aiAnswer.value = "";
+  nlpKeywords.value = [];
+  nlpIntents.value = [];
+  nlpSentiment.value = "";
+  errorMessage.value = "";
 
   try {
-    const res = await recByText(searchKeyword);
+    const res = await smartRecommend(searchKeyword);
 
     if (res.success) {
-      if (res.data.results && res.data.results.length > 0) {
-        searchResults.value = res.data.results;
-        total.value = res.data.total || res.data.results.length;
-      } else {
-        searchResults.value = [];
-        total.value = 0;
-      }
+      const data = res.data || {};
+      const analysis = data.nlp_analysis || {};
+      const results = data.recommendations || data.results || [];
+
+      aiAnswer.value = data.aiAnswer || data.ai_answer || "";
+      nlpKeywords.value = Array.isArray(analysis.keywords)
+        ? analysis.keywords
+        : [];
+      nlpIntents.value = Array.isArray(analysis.intent) ? analysis.intent : [];
+      nlpSentiment.value = analysis.sentiment || "";
+      searchResults.value = results;
+      total.value = data.total || results.length;
+      errorMessage.value = res.message || data.message || "";
     } else {
       searchResults.value = [];
       total.value = 0;
-      alert(res.message || "搜索失败，请重试");
+      nlpSentiment.value = "";
+      errorMessage.value = res.message || "搜索失败，请重试";
+      alert(errorMessage.value);
     }
   } catch (error) {
     console.error("搜索错误:", error);
     searchResults.value = [];
     total.value = 0;
+    nlpSentiment.value = "";
+    errorMessage.value = "搜索失败，请稍后重试";
 
     // 错误处理
     if (!navigator.onLine) {
-      alert("网络连接失败，请检查网络后重试");
+      errorMessage.value = "网络连接失败，请检查网络后重试";
+      alert(errorMessage.value);
     } else {
-      alert("搜索失败，请稍后重试");
+      alert(errorMessage.value);
     }
   } finally {
     loading.value = false;
@@ -475,6 +534,59 @@ onMounted(() => {
 }
 
 /* ==================== 搜索结果 ==================== */
+.ai-panel,
+.nlp-panel {
+  background: white;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.ai-panel h3 {
+  font-size: 16px;
+  color: #283046;
+  margin-bottom: 8px;
+}
+
+.ai-panel p {
+  font-size: 14px;
+  color: #3f4758;
+  line-height: 1.7;
+}
+
+.nlp-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.nlp-row:last-child {
+  margin-bottom: 0;
+}
+
+.nlp-label {
+  flex: 0 0 48px;
+  color: #667085;
+  font-size: 13px;
+  line-height: 24px;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-list span {
+  font-size: 12px;
+  color: #245b47;
+  background: #eaf6ef;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
 .result-header {
   display: flex;
   justify-content: space-between;
@@ -555,6 +667,16 @@ onMounted(() => {
   line-height: 1.4;
 }
 
+.match-reason {
+  font-size: 12px;
+  color: #245b47;
+  background: #f1f8f4;
+  border-radius: 8px;
+  padding: 6px 8px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -591,6 +713,11 @@ onMounted(() => {
   padding: 60px 20px;
   background: white;
   border-radius: 20px;
+}
+
+.empty-state.compact {
+  border-radius: 8px;
+  padding: 44px 20px;
 }
 
 .empty-icon {

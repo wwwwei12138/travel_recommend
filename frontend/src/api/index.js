@@ -63,8 +63,12 @@ const normalizeResponse = (res) => ({
 
 const normalizeRecommendationResponse = (res) => {
   const normalized = normalizeResponse(res);
-  const recommendations = normalized.data?.recommendations || normalized.data?.results || [];
-  const results = recommendations.map((item) =>
+  const rawRecommendations =
+    normalized.data?.recommendations || normalized.data?.results || [];
+  const recommendations = Array.isArray(rawRecommendations) ? rawRecommendations : [];
+  const nlpAnalysis =
+    normalized.data?.nlp_analysis || normalized.data?.nlpAnalysis || {};
+  const normalizedRecommendations = recommendations.map((item) =>
     toCamelSpot({
       ...item,
       matchReason: item.matchReason || item.match_reason || "",
@@ -76,8 +80,12 @@ const normalizeRecommendationResponse = (res) => {
     ...normalized,
     data: {
       ...normalized.data,
-      results,
-      total: normalized.data?.total ?? results.length,
+      aiAnswer: normalized.data?.aiAnswer || normalized.data?.ai_answer || "",
+      nlp_analysis: nlpAnalysis,
+      nlpAnalysis,
+      recommendations: normalizedRecommendations,
+      results: normalizedRecommendations,
+      total: normalized.data?.total ?? normalizedRecommendations.length,
     },
   };
 };
@@ -134,6 +142,34 @@ export const recByText = async (query) => {
     return mockRecByText(query);
   }
   const res = await request("/recommend/by-text", {
+    method: "POST",
+    body: JSON.stringify({ query }),
+  });
+  return normalizeRecommendationResponse(res);
+};
+
+// ==================== 智能文本推荐接口 ====================
+// 请求方式：POST
+// 参数：{ query: string }
+// 返回：AI 总结 + NLP 分析 + 推荐景点列表
+export const smartRecommend = async (query) => {
+  if (USE_MOCK) {
+    const res = await mockRecByText(query);
+    return normalizeRecommendationResponse({
+      ...res,
+      data: {
+        ...res.data,
+        ai_answer: "已根据你的关键词完成本地模拟推荐。",
+        nlp_analysis: {
+          keywords: query ? [query] : [],
+          intent: [],
+          sentiment: "neutral",
+        },
+        recommendations: res.data?.results || [],
+      },
+    });
+  }
+  const res = await request("/recommend/smart", {
     method: "POST",
     body: JSON.stringify({ query }),
   });
