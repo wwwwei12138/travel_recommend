@@ -1,36 +1,121 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { useUserStore } from "@/stores/user";
 
+// ==================== 路由配置 ====================
 const routes = [
   {
     path: "/",
     name: "Home",
     component: () => import("@/views/Home.vue"),
+    meta: {
+      title: "首页",
+      requiresAuth: false,
+    },
   },
   {
     path: "/image-recognize",
     name: "ImageRecognize",
     component: () => import("@/views/ImageRecognize.vue"),
+    meta: {
+      title: "拍照识景",
+      requiresAuth: false,
+    },
   },
   {
     path: "/text-recommend",
     name: "TextRecommend",
     component: () => import("@/views/TextRecommend.vue"),
+    meta: {
+      title: "文本推荐",
+      requiresAuth: false,
+    },
   },
   {
     path: "/detail/:id",
     name: "Detail",
     component: () => import("@/views/Detail.vue"),
+    meta: {
+      title: "景点详情",
+      requiresAuth: false,
+    },
   },
   {
     path: "/history",
     name: "History",
     component: () => import("@/views/History.vue"),
+    meta: {
+      title: "历史记录",
+      requiresAuth: true,
+    },
+  },
+  {
+    path: "/login",
+    name: "Login",
+    component: () => import("@/views/Login.vue"),
+    meta: {
+      title: "登录",
+      requiresAuth: false,
+    },
+  },
+  {
+    path: "/profile",
+    name: "UserProfile",
+    component: () => import("@/views/UserProfile.vue"),
+    meta: {
+      title: "个人中心",
+      requiresAuth: true,
+    },
   },
 ];
 
+// ==================== 创建路由实例 ====================
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  // 滚动行为：切换路由后滚动到顶部
+  scrollBehavior() {
+    return { top: 0 };
+  },
+});
+
+// ==================== 路由守卫 ====================
+// 全局前置守卫：认证检查
+router.beforeEach((to, from) => {
+  const userStore = useUserStore();
+
+  // 设置页面标题
+  if (to.meta.title) {
+    document.title = `${to.meta.title} | 景点推荐系统`;
+  }
+
+  // 需要登录验证的页面
+  if (to.meta.requiresAuth && !userStore.isLoggedIn) {
+    // 跳转到登录页，并携带重定向地址
+    return {
+      path: "/login",
+      query: { redirect: to.fullPath },
+    };
+  }
+
+  // 已登录用户访问登录页时，重定向到首页
+  if (to.path === "/login" && userStore.isLoggedIn) {
+    return {
+      path: "/",
+    };
+  }
+
+  // 允许访问
+  return true;
+});
+
+// 全局后置守卫：页面访问日志（可选）
+router.afterEach((to, from) => {
+  console.log(`路由跳转: ${from.path} -> ${to.path}`);
+});
+
+// ==================== 路由错误处理 ====================
+router.onError((error) => {
+  console.error("路由错误:", error);
 });
 
 export default router;
