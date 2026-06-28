@@ -59,8 +59,8 @@ const routes = [
   },
   {
     path: "/profile",
-    name: "UserProfile",
-    component: () => import("@/views/UserProfile.vue"),
+    name: "Userprofile",
+    component: () => import("@/views/Userprofile.vue"),
     meta: {
       title: "个人中心",
       requiresAuth: true,
