@@ -2,7 +2,7 @@
 
 // ==================== 接口配置 ====================
 // 是否使用 Mock 数据（开发完成后改为 false）
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 // 后端接口基础地址（根据实际后端地址修改）
 const BASE_URL = "http://localhost:8000/api/v1";
