@@ -1,10 +1,8 @@
 <template>
   <div class="text-recommend">
-    <!-- 顶部导航 -->
     <Header title="文本推荐" :showBack="true" />
 
     <div class="container">
-      <!-- ==================== 搜索输入框 ==================== -->
       <div class="search-box">
         <input
           type="text"
@@ -14,13 +12,14 @@
           @input="handleInput"
         />
         <button @click="handleSearch" :disabled="loading || !keyword.trim()">
-          {{ loading ? "搜索中..." : "🔍 搜索" }}
+          {{ loading ? "搜索中..." : "搜索" }}
         </button>
       </div>
 
-      <!-- ==================== 热门搜索标签 ==================== -->
       <div class="hot-tags">
-        <span class="tag-title">🔥 热门搜索：</span>
+        <span class="tag-title">
+          <Icon name="hot" :size="16" color="#ff6b6b" /> 热门搜索：
+        </span>
         <span
           class="tag"
           v-for="tag in hotTags"
@@ -34,13 +33,12 @@
         </span>
       </div>
 
-      <!-- ==================== 搜索历史 ==================== -->
       <div
         class="search-history"
         v-if="searchHistoryList.length > 0 && !searched"
       >
         <div class="history-header">
-          <span>📋 最近搜索</span>
+          <span><Icon name="history" :size="16" /> 最近搜索</span>
           <span class="clear-history" @click="clearSearchHistory">清空</span>
         </div>
         <div class="history-list">
@@ -58,13 +56,11 @@
         </div>
       </div>
 
-      <!-- ==================== 加载状态 ==================== -->
       <div class="loading-container" v-if="loading">
         <div class="loading-spinner"></div>
         <p>正在搜索景点...</p>
       </div>
 
-      <!-- ==================== 搜索结果 ==================== -->
       <div class="result-section" v-else-if="searched">
         <div class="ai-panel" v-if="aiAnswer">
           <h3>AI 总结推荐</h3>
@@ -84,9 +80,9 @@
           <div class="nlp-row" v-if="nlpIntents.length">
             <span class="nlp-label">意图</span>
             <div class="chip-list">
-              <span v-for="intent in nlpIntents" :key="intent">{{
-                intent
-              }}</span>
+              <span v-for="intent in nlpIntents" :key="intent">
+                {{ intent }}
+              </span>
             </div>
           </div>
           <div class="nlp-row" v-if="nlpSentiment">
@@ -99,7 +95,7 @@
 
         <div v-if="searchResults.length > 0">
           <div class="result-header">
-            <h3>推荐景点</h3>
+            <h3><Icon name="history" :size="16" /> 推荐景点</h3>
             <span>共找到 {{ total }} 个相关景点</span>
           </div>
           <div class="spot-list">
@@ -111,7 +107,10 @@
             >
               <div class="card-image">
                 <img :src="item.imageUrl" :alt="item.name" loading="lazy" />
-                <div class="rating-badge">⭐ {{ item.rating }}</div>
+                <div class="rating-badge">
+                  <Icon name="star" :size="12" color="#ff9800" />
+                  {{ item.rating }}
+                </div>
               </div>
               <div class="card-info">
                 <h3>{{ item.name }}</h3>
@@ -120,14 +119,14 @@
                   {{ item.matchReason }}
                 </p>
                 <div class="tags">
-                  <span v-for="tag in item.tags.slice(0, 3)" :key="tag">{{
-                    tag
-                  }}</span>
+                  <span v-for="tag in item.tags.slice(0, 3)" :key="tag">
+                    {{ tag }}
+                  </span>
                 </div>
                 <div class="card-footer">
-                  <span class="price">{{
-                    item.price === 0 ? "免费" : "¥" + item.price
-                  }}</span>
+                  <span class="price">
+                    {{ item.price === 0 ? "免费" : "¥" + item.price }}
+                  </span>
                   <span class="reviews">{{ item.reviews }}条评论</span>
                 </div>
               </div>
@@ -135,9 +134,8 @@
           </div>
         </div>
 
-        <!-- ==================== 无数据缺省页面 ==================== -->
         <div class="empty-state compact" v-else>
-          <div class="empty-icon">🔍</div>
+          <div class="empty-icon"><Icon name="search" :size="36" /></div>
           <p>{{ errorMessage || "暂无匹配结果，可尝试更换关键词" }}</p>
           <p class="hint">试试其他关键词吧~ 如：故宫、长城、西湖</p>
           <div class="suggest-tags">
@@ -156,7 +154,6 @@
         </div>
       </div>
 
-      <!-- ==================== 初始推荐 ==================== -->
       <div class="recommend-section" v-else>
         <h3>✨ 猜你喜欢</h3>
         <div class="spot-list">
@@ -171,11 +168,11 @@
             </div>
             <div class="card-info">
               <h3>{{ item.name }}</h3>
-              <p class="intro">{{ item.intro.substring(0, 40) }}...</p>
+              <p class="intro">{{ shortText(item.intro, 40) }}</p>
               <div class="tags">
-                <span v-for="tag in item.tags.slice(0, 2)" :key="tag">{{
-                  tag
-                }}</span>
+                <span v-for="tag in item.tags.slice(0, 2)" :key="tag">
+                  {{ tag }}
+                </span>
               </div>
             </div>
           </div>
@@ -189,25 +186,33 @@
 import { ref, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import Header from "@/components/Header.vue";
-import { smartRecommend } from "@/api/index.js";
+import {
+  smartRecommend,
+  getSearchHistory,
+  saveSearchHistory as apiSaveSearchHistory,
+  clearSearchHistory as apiClearSearchHistory,
+} from "@/api/index.js";
+import { useUserStore } from "@/stores/user";
+
+// 只控制搜索历史是否走本地 Mock；推荐接口由 api/index.js 自己决定。
+const USE_MOCK_HISTORY = true;
 
 const router = useRouter();
 const route = useRoute();
+const userStore = useUserStore();
 
-// ==================== 响应式数据 ====================
-const keyword = ref(route.query.keyword || ""); // 搜索关键词
-const searchResults = ref([]); // 搜索结果
-const total = ref(0); // 结果总数
-const loading = ref(false); // 加载状态
-const searched = ref(false); // 是否已搜索过
-const searchHistoryList = ref([]); // 搜索历史
+const keyword = ref(route.query.keyword || "");
+const searchResults = ref([]);
+const total = ref(0);
+const loading = ref(false);
+const searched = ref(false);
+const searchHistoryList = ref([]);
 const aiAnswer = ref("");
 const nlpKeywords = ref([]);
 const nlpIntents = ref([]);
 const nlpSentiment = ref("");
 const errorMessage = ref("");
 
-// 热门搜索标签
 const hotTags = [
   "故宫",
   "长城",
@@ -219,7 +224,6 @@ const hotTags = [
   "外滩",
 ];
 
-// 推荐景点（初始展示）
 const recommendSpots = ref([
   {
     id: 1,
@@ -263,39 +267,90 @@ const recommendSpots = ref([
   },
 ]);
 
-// 建议标签（搜索无结果时显示）
 const suggestTags = ["自然风光", "历史建筑", "博物馆", "海岛", "古城"];
 
-// ==================== 搜索历史管理 ====================
-const loadSearchHistory = () => {
-  const history = localStorage.getItem("searchHistory");
-  if (history) {
-    searchHistoryList.value = JSON.parse(history).slice(0, 10);
+const checkLogin = (actionName = "执行此操作") => {
+  if (!userStore.isLoggedIn) {
+    alert(`请先登录后再${actionName}`);
+    router.push("/login");
+    return false;
+  }
+  return true;
+};
+
+const loadSearchHistory = async () => {
+  if (!userStore.isLoggedIn) {
+    searchHistoryList.value = [];
+    return;
+  }
+
+  if (USE_MOCK_HISTORY) {
+    const history = localStorage.getItem("searchHistory");
+    searchHistoryList.value = history ? JSON.parse(history).slice(0, 10) : [];
+    return;
+  }
+
+  try {
+    const res = await getSearchHistory();
+    searchHistoryList.value = res.success && res.data ? res.data.slice(0, 10) : [];
+  } catch (error) {
+    console.error("加载搜索历史失败:", error);
+    searchHistoryList.value = [];
   }
 };
 
-const saveSearchHistory = (keyword) => {
-  const histories = JSON.parse(localStorage.getItem("searchHistory") || "[]");
-  // 去重（删除相同关键词的旧记录）
-  const newHistories = histories.filter((item) => item.keyword !== keyword);
-  // 将新搜索记录添加到最前面
-  newHistories.unshift({ keyword, searchedAt: new Date().toISOString() });
-  // 只保留最近 20 条
-  const finalHistories = newHistories.slice(0, 20);
-  localStorage.setItem("searchHistory", JSON.stringify(finalHistories));
-  searchHistoryList.value = finalHistories.slice(0, 10);
+const saveSearchHistory = async (value) => {
+  if (!userStore.isLoggedIn) {
+    return;
+  }
+
+  if (USE_MOCK_HISTORY) {
+    const histories = JSON.parse(localStorage.getItem("searchHistory") || "[]");
+    const newHistories = histories.filter((item) => item.keyword !== value);
+    newHistories.unshift({ keyword: value, searchedAt: new Date().toISOString() });
+    const finalHistories = newHistories.slice(0, 20);
+    localStorage.setItem("searchHistory", JSON.stringify(finalHistories));
+    searchHistoryList.value = finalHistories.slice(0, 10);
+    return;
+  }
+
+  try {
+    const res = await apiSaveSearchHistory(value);
+    if (res.success) {
+      await loadSearchHistory();
+    }
+  } catch (error) {
+    console.error("保存搜索历史失败:", error);
+  }
 };
 
-const clearSearchHistory = () => {
-  localStorage.removeItem("searchHistory");
-  searchHistoryList.value = [];
+const clearSearchHistory = async () => {
+  if (!checkLogin("清空搜索历史")) {
+    return;
+  }
+
+  if (USE_MOCK_HISTORY) {
+    localStorage.removeItem("searchHistory");
+    searchHistoryList.value = [];
+    return;
+  }
+
+  try {
+    const res = await apiClearSearchHistory();
+    if (res.success) {
+      searchHistoryList.value = [];
+    } else {
+      alert(res.message || "清空失败");
+    }
+  } catch (error) {
+    console.error("清空搜索历史失败:", error);
+    alert("清空失败，请重试");
+  }
 };
 
-// ==================== 输入防抖 ====================
 let debounceTimer = null;
 const handleInput = () => {
   if (debounceTimer) clearTimeout(debounceTimer);
-  // 输入时不自动搜索，只清空搜索结果（可选）
 };
 
 const shortText = (text = "", maxLength = 60) => {
@@ -303,7 +358,14 @@ const shortText = (text = "", maxLength = 60) => {
   return value.length > maxLength ? `${value.slice(0, maxLength)}...` : value;
 };
 
-// ==================== 核心搜索功能 ====================
+const resetSearchState = () => {
+  aiAnswer.value = "";
+  nlpKeywords.value = [];
+  nlpIntents.value = [];
+  nlpSentiment.value = "";
+  errorMessage.value = "";
+};
+
 const handleSearch = async () => {
   const searchKeyword = keyword.value.trim();
   if (!searchKeyword) {
@@ -311,29 +373,22 @@ const handleSearch = async () => {
     return;
   }
 
-  // 保存搜索历史
-  saveSearchHistory(searchKeyword);
+  await saveSearchHistory(searchKeyword);
 
   loading.value = true;
   searched.value = true;
-  aiAnswer.value = "";
-  nlpKeywords.value = [];
-  nlpIntents.value = [];
-  nlpSentiment.value = "";
-  errorMessage.value = "";
+  resetSearchState();
 
   try {
     const res = await smartRecommend(searchKeyword);
 
     if (res.success) {
       const data = res.data || {};
-      const analysis = data.nlp_analysis || {};
+      const analysis = data.nlp_analysis || data.nlpAnalysis || {};
       const results = data.recommendations || data.results || [];
 
       aiAnswer.value = data.aiAnswer || data.ai_answer || "";
-      nlpKeywords.value = Array.isArray(analysis.keywords)
-        ? analysis.keywords
-        : [];
+      nlpKeywords.value = Array.isArray(analysis.keywords) ? analysis.keywords : [];
       nlpIntents.value = Array.isArray(analysis.intent) ? analysis.intent : [];
       nlpSentiment.value = analysis.sentiment || "";
       searchResults.value = results;
@@ -342,7 +397,6 @@ const handleSearch = async () => {
     } else {
       searchResults.value = [];
       total.value = 0;
-      nlpSentiment.value = "";
       errorMessage.value = res.message || "搜索失败，请重试";
       alert(errorMessage.value);
     }
@@ -350,31 +404,22 @@ const handleSearch = async () => {
     console.error("搜索错误:", error);
     searchResults.value = [];
     total.value = 0;
-    nlpSentiment.value = "";
-    errorMessage.value = "搜索失败，请稍后重试";
-
-    // 错误处理
-    if (!navigator.onLine) {
-      errorMessage.value = "网络连接失败，请检查网络后重试";
-      alert(errorMessage.value);
-    } else {
-      alert(errorMessage.value);
-    }
+    errorMessage.value = navigator.onLine
+      ? "搜索失败，请稍后重试"
+      : "网络连接失败，请检查网络后重试";
+    alert(errorMessage.value);
   } finally {
     loading.value = false;
   }
 };
 
-// ==================== 跳转到详情页 ====================
 const goToDetail = (id) => {
   router.push(`/detail/${id}`);
 };
 
-// ==================== 初始化加载搜索历史 ====================
 onMounted(() => {
   loadSearchHistory();
 
-  // 如果 URL 带有搜索参数，自动执行搜索
   if (route.query.keyword) {
     keyword.value = route.query.keyword;
     handleSearch();
@@ -393,7 +438,6 @@ onMounted(() => {
   padding: 16px;
 }
 
-/* ==================== 搜索框 ==================== */
 .search-box {
   display: flex;
   gap: 12px;
@@ -435,7 +479,6 @@ onMounted(() => {
   cursor: not-allowed;
 }
 
-/* ==================== 热门标签 ==================== */
 .hot-tags {
   display: flex;
   flex-wrap: wrap;
@@ -447,6 +490,9 @@ onMounted(() => {
 }
 
 .tag-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 13px;
   color: #999;
 }
@@ -466,7 +512,6 @@ onMounted(() => {
   color: white;
 }
 
-/* ==================== 搜索历史 ==================== */
 .search-history {
   background: white;
   border-radius: 16px;
@@ -481,6 +526,12 @@ onMounted(() => {
   margin-bottom: 12px;
   font-size: 14px;
   color: #666;
+}
+
+.history-header span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .clear-history {
@@ -509,7 +560,6 @@ onMounted(() => {
   background: #e0e0e0;
 }
 
-/* ==================== 加载状态 ==================== */
 .loading-container {
   text-align: center;
   padding: 80px 20px;
@@ -533,7 +583,6 @@ onMounted(() => {
   }
 }
 
-/* ==================== 搜索结果 ==================== */
 .ai-panel,
 .nlp-panel {
   background: white;
@@ -595,6 +644,9 @@ onMounted(() => {
 }
 
 .result-header h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 16px;
   color: #333;
 }
@@ -642,6 +694,9 @@ onMounted(() => {
   position: absolute;
   bottom: 8px;
   left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   background: rgba(0, 0, 0, 0.6);
   color: #ff9800;
   padding: 2px 6px;
@@ -707,7 +762,6 @@ onMounted(() => {
   color: #999;
 }
 
-/* ==================== 无数据缺省页面 ==================== */
 .empty-state {
   text-align: center;
   padding: 60px 20px;
@@ -758,7 +812,6 @@ onMounted(() => {
   color: white;
 }
 
-/* ==================== 初始推荐 ==================== */
 .recommend-section h3 {
   font-size: 16px;
   margin-bottom: 16px;

@@ -14,7 +14,7 @@
           style="display: none"
         />
         <div v-if="!previewImage" class="upload-placeholder">
-          <div class="upload-icon">📷</div>
+          <div class="upload-icon"><Icon name="camera" :size="64" /></div>
           <p>点击选择图片</p>
           <p class="tips">支持 JPG、PNG 格式，最大 5MB</p>
         </div>
@@ -42,7 +42,7 @@
       <!-- 识别结果（添加图片兜底） -->
       <div class="result-section" v-if="recognizeResults.length > 0">
         <div class="result-header">
-          <h3>📷 识别结果</h3>
+          <h3><Icon name="camera" :size="16" /> 识别结果</h3>
           <span>共找到 {{ recognizeResults.length }} 个相关景点</span>
         </div>
         <div class="result-list">
@@ -82,7 +82,7 @@
         class="no-result"
         v-else-if="recognized && recognizeResults.length === 0"
       >
-        <div class="no-result-icon">🔍</div>
+        <div class="no-result-icon"><Icon name="search" :size="64" /></div>
         <p>未识别到相关景点</p>
         <p class="hint">请尝试上传更清晰的图片，或选择其他图片</p>
         <button class="retry-btn" @click="resetUpload">重新上传</button>
@@ -90,7 +90,7 @@
 
       <!-- 初始提示 -->
       <div class="init-tip" v-else>
-        <p>✨ 上传一张景点照片，AI 帮你识别是哪里</p>
+        <p><Icon name="scan" :size="16" /> 上传一张景点照片，AI 帮你识别是哪里</p>
       </div>
     </div>
   </div>
@@ -100,13 +100,21 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import Header from "@/components/Header.vue";
-import { recByImage } from "@/api/index.js";
+import {
+  recByImage,
+  saveImageHistory as apiSaveImageHistory,
+} from "@/api/index.js";
 import {
   debounce,
   handleImageError as imageErrorFallback,
   isOnline,
   addNetworkListener,
 } from "@/utils/helpers.js";
+
+// ==================== 接口配置（从 api/index.js 同步） ====================
+// 注意：USE_MOCK 的值需要与 api/index.js 中的保持一致
+// 当前 api/index.js 中 USE_MOCK = true，如需调用真实接口请改为 false
+const USE_MOCK = true; // 此变量仅用于判断，实际调用由 api 函数内部处理
 
 const router = useRouter();
 
@@ -131,25 +139,41 @@ const handlePreviewError = (event) => {
   event.target.src = "https://picsum.photos/id/20/400/300";
 };
 
-// ==================== 保存图片识别记录 ====================
-const saveImageHistory = (result) => {
-  const historyKey = "imageHistory";
-  const historyStr = localStorage.getItem(historyKey);
-  let historyList = historyStr ? JSON.parse(historyStr) : [];
+// ==================== 保存图片识别记录（根据 USE_MOCK 切换） ====================
+const saveImageHistory = async (result) => {
+  if (USE_MOCK) {
+    // Mock 模式：保存到 localStorage
+    const historyKey = "imageHistory";
+    const historyStr = localStorage.getItem(historyKey);
+    let historyList = historyStr ? JSON.parse(historyStr) : [];
 
-  historyList.unshift({
-    previewImage: previewImage.value,
-    spotName: result.name,
-    resultId: result.id,
-    confidence: result.confidence,
-    recognizedAt: new Date().toISOString(),
-  });
+    historyList.unshift({
+      previewImage: previewImage.value,
+      spotName: result.name,
+      resultId: result.id,
+      confidence: result.confidence,
+      recognizedAt: new Date().toISOString(),
+    });
 
-  if (historyList.length > 20) {
-    historyList = historyList.slice(0, 20);
+    if (historyList.length > 20) {
+      historyList = historyList.slice(0, 20);
+    }
+
+    localStorage.setItem(historyKey, JSON.stringify(historyList));
+  } else {
+    // 真实接口模式：调用后端 API
+    try {
+      await apiSaveImageHistory({
+        previewImage: previewImage.value,
+        spotName: result.name,
+        resultId: result.id,
+        confidence: result.confidence,
+        recognizedAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error("保存识别记录失败:", error);
+    }
   }
-
-  localStorage.setItem(historyKey, JSON.stringify(historyList));
 };
 
 // ==================== 触发文件选择 ====================
@@ -272,12 +296,14 @@ const recognize = async () => {
     const formData = new FormData();
     formData.append("image", compressedFile);
 
+    // recByImage 接口内部已根据 USE_MOCK 自动切换 Mock/真实接口
     const res = await recByImage(formData);
 
     if (res.success) {
       if (res.data.results && res.data.results.length > 0) {
         recognizeResults.value = res.data.results;
-        saveImageHistory(res.data.results[0]);
+        // 保存识别记录（内部会根据 USE_MOCK 切换存储方式）
+        await saveImageHistory(res.data.results[0]);
       } else {
         recognizeResults.value = [];
         alert("未识别到相关景点，请尝试其他图片");
