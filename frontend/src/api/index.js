@@ -21,8 +21,9 @@ const request = async (url, options = {}) => {
       signal: controller.signal,
       headers: {
         ...options.headers,
-        "Content-Type":
-          options.body instanceof FormData ? undefined : "application/json",
+        ...(options.body instanceof FormData
+          ? {}
+          : { "Content-Type": "application/json" }),
       },
     });
     clearTimeout(timeoutId);
@@ -64,7 +65,7 @@ export const recByImage = async (formData) => {
 
 // ==================== 文本推荐接口 ====================
 // 请求方式：POST
-// 参数：{ keyword: string }
+// 参数：{ query: string }（注意字段名是 query，不是 keyword）
 // 返回：推荐景点列表
 export const recByText = async (keyword) => {
   if (USE_MOCK) {
@@ -72,7 +73,7 @@ export const recByText = async (keyword) => {
   }
   return request("/recommend/by-text", {
     method: "POST",
-    body: JSON.stringify({ keyword }),
+    body: JSON.stringify({ query: keyword }),
   });
 };
 
@@ -84,7 +85,7 @@ export const getSpotDetail = async (id) => {
   if (USE_MOCK) {
     return mockGetSpotDetail(id);
   }
-  return request(`GET /spot/${id}`, {
+  return request(`/spot/${id}`, {
     method: "GET",
   });
 };
@@ -96,7 +97,7 @@ export const getHotSpots = async () => {
   if (USE_MOCK) {
     return mockGetHotSpots();
   }
-  return request("GET /spots", {
+  return request("/spots", {
     method: "GET",
   });
 };
