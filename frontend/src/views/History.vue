@@ -17,7 +17,7 @@
           :class="{ active: activeTab === 'view' }"
           @click="switchTab('view')"
         >
-          👁️ 浏览记录
+          <Icon name="history" :size="16" /> 浏览记录
           <span class="count" v-if="viewHistory.length">{{
             viewHistory.length
           }}</span>
@@ -27,7 +27,7 @@
           :class="{ active: activeTab === 'search' }"
           @click="switchTab('search')"
         >
-          🔍 搜索记录
+          <Icon name="search" :size="16" /> 搜索记录
           <span class="count" v-if="searchHistory.length">{{
             searchHistory.length
           }}</span>
@@ -37,7 +37,7 @@
           :class="{ active: activeTab === 'image' }"
           @click="switchTab('image')"
         >
-          📷 图片识别记录
+          <Icon name="camera" :size="16" /> 图片识别记录
           <span class="count" v-if="imageHistory.length">{{
             imageHistory.length
           }}</span>
@@ -47,7 +47,7 @@
           :class="{ active: activeTab === 'collect' }"
           @click="switchTab('collect')"
         >
-          ❤️ 我的收藏
+          <Icon name="heart" :size="16" color="#e91e63" /> 我的收藏
           <span class="count" v-if="collectHistory.length">{{
             collectHistory.length
           }}</span>
@@ -56,7 +56,7 @@
 
       <!-- ==================== 未登录提示 ==================== -->
       <div class="not-logged-in" v-if="!isLoggedIn">
-        <div class="empty-icon">🔒</div>
+        <div class="empty-icon"><Icon name="lock" :size="36" /></div>
         <p>请先登录查看历史记录</p>
         <button class="login-btn" @click="goToLogin">去登录</button>
       </div>
@@ -73,7 +73,7 @@
             <img :src="item.imageUrl" :alt="item.name" />
             <div class="item-info">
               <h3>{{ item.name }}</h3>
-              <div class="rating">⭐ {{ item.rating }}</div>
+              <div class="rating"><Icon name="star" :size="14" color="#ff9800" /> {{ item.rating }}</div>
               <div class="time">{{ formatTime(item.viewedAt) }}</div>
             </div>
             <div
@@ -85,7 +85,7 @@
           </div>
         </div>
         <div class="empty-state" v-else>
-          <div class="empty-icon">👁️</div>
+          <div class="empty-icon"><Icon name="history" :size="36" /></div>
           <p>暂无浏览记录</p>
           <button class="go-btn" @click="goToHome">去首页逛逛</button>
         </div>
@@ -99,7 +99,7 @@
             v-for="(item, index) in searchHistory"
             :key="index"
           >
-            <div class="search-icon">🔍</div>
+            <div class="search-icon"><Icon name="search" :size="28" /></div>
             <div class="item-info">
               <h3>{{ item.keyword }}</h3>
               <div class="time">{{ formatTime(item.searchedAt) }}</div>
@@ -116,7 +116,7 @@
           </div>
         </div>
         <div class="empty-state" v-else>
-          <div class="empty-icon">🔍</div>
+          <div class="empty-icon"><Icon name="search" :size="36" /></div>
           <p>暂无搜索记录</p>
           <button class="go-btn" @click="goToTextRecommend">去搜索</button>
         </div>
@@ -148,7 +148,7 @@
           </div>
         </div>
         <div class="empty-state" v-else>
-          <div class="empty-icon">📷</div>
+          <div class="empty-icon"><Icon name="camera" :size="36" /></div>
           <p>暂无图片识别记录</p>
           <button class="go-btn" @click="goToImageRecognize">去拍照识景</button>
         </div>
@@ -166,7 +166,7 @@
             <img :src="item.imageUrl" :alt="item.name" />
             <div class="item-info">
               <h3>{{ item.name }}</h3>
-              <div class="rating">⭐ {{ item.rating }}</div>
+              <div class="rating"><Icon name="star" :size="14" color="#ff9800" /> {{ item.rating }}</div>
               <div class="time">{{ formatTime(item.collectedAt) }}</div>
             </div>
             <div class="delete-btn" @click.stop="deleteCollectItem(item.id)">
@@ -175,9 +175,9 @@
           </div>
         </div>
         <div class="empty-state" v-else>
-          <div class="empty-icon">❤️</div>
+          <div class="empty-icon"><Icon name="heart" :size="36" color="#e91e63" /></div>
           <p>暂无收藏</p>
-          <p class="hint">在景点详情页点击❤️收藏你喜欢的景点</p>
+          <p class="hint">在景点详情页点击<Icon name="heart" :size="12" color="#e91e63" />收藏你喜欢的景点</p>
         </div>
       </div>
     </div>

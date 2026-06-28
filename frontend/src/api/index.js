@@ -47,6 +47,7 @@ import {
   mockRecByText,
   mockGetSpotDetail,
   mockGetHotSpots,
+  mockAIChat,
 } from "./mockApi.js";
 
 // ==================== 图片识别接口 ====================
@@ -370,7 +371,11 @@ export const addFood = async (spotId, foodData) => {
 // 返回：{ reply: string, spots?: Array }
 export const aiChat = async (query) => {
   if (USE_MOCK) {
-    return mockAIChat(query);
+    try {
+      return await mockAIChat(query);
+    } catch (e) {
+      return { code: 200, success: true, data: { reply: "（Mock）抱歉，AI 暂时无法回答", spots: [] } };
+    }
   }
   return request("/chat", {
     method: "POST",

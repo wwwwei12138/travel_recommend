@@ -3,7 +3,7 @@
     <div class="header-left" @click="goBack" v-if="showBack">← 返回</div>
     <div class="header-title">{{ title }}</div>
     <div class="header-right" @click="goToProfile" v-if="showUser">
-      <span class="user-icon">{{ userStore.isLoggedIn ? "👤" : "🚪" }}</span>
+      <span class="user-icon"><Icon :name="userStore.isLoggedIn ? 'user' : 'logout'" :size="20" /></span>
     </div>
   </div>
 </template>

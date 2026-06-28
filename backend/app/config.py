@@ -25,5 +25,8 @@ class Config:
     # 服务
     APP_HOST = os.getenv("APP_HOST", "0.0.0.0")
     APP_PORT = int(os.getenv("APP_PORT", 8000))
+    
+    # DeepSeek
+    DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 
 config = Config()
