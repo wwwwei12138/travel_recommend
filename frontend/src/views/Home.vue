@@ -5,6 +5,7 @@
       <div class="header-top">
         <h1>🏝️ 景点推荐</h1>
         <div class="header-actions">
+          <span class="user-icon" @click="goToProfile">👤</span>
           <span class="history-icon" @click="goToHistory">📋</span>
         </div>
       </div>
@@ -12,15 +13,20 @@
     </div>
 
     <div class="container">
-      <!-- 搜索输入框 -->
-      <div class="search-box">
+      <!-- AI 问答搜索栏 -->
+      <div class="search-box ai-search-box">
+        <div class="ai-search-icon">🤖</div>
         <input
           type="text"
           v-model="keyword"
-          placeholder="搜索景点、目的地..."
+          placeholder="问 AI：推荐适合拍照的景点、周边美食..."
           @keyup.enter="handleSearch"
+          class="ai-input"
         />
-        <button @click="handleSearch">🔍 搜索</button>
+        <button @click="handleSearch" class="ai-search-btn">
+          <span class="btn-text">AI 问答</span>
+          <span class="btn-icon">✨</span>
+        </button>
       </div>
 
       <!-- 功能入口区域 -->
@@ -58,17 +64,19 @@
         >
           <div class="card-image">
             <img
-              :src="item.imageUrl"
+              :src="item.imageUrl || item.image_url"
               :alt="item.name"
               @error="handleImageError"
             />
-            <span class="rating">⭐ {{ item.rating }}</span>
+            <span class="rating">⭐ {{ item.rating || 0 }}</span>
           </div>
           <div class="card-info">
             <h3>{{ item.name }}</h3>
-            <p class="intro">{{ item.intro.substring(0, 40) }}...</p>
+            <p class="intro">
+              {{ (item.intro || item.description || "").substring(0, 40) }}...
+            </p>
             <div class="tags">
-              <span v-for="tag in item.tags.slice(0, 3)" :key="tag">{{
+              <span v-for="tag in (item.tags || []).slice(0, 3)" :key="tag">{{
                 tag
               }}</span>
             </div>
@@ -95,10 +103,22 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { getHotSpots } from "@/api/index.js";
+import { useUserStore } from "@/stores/user";
 
 const router = useRouter();
+const userStore = useUserStore();
 const keyword = ref("");
 const hotSpots = ref([]);
+
+// ==================== 登录检查方法 ====================
+const checkLogin = (actionName = "执行此操作") => {
+  if (!userStore.isLoggedIn) {
+    alert(`请先登录后再${actionName}`);
+    router.push("/login");
+    return false;
+  }
+  return true;
+};
 
 // 图片加载失败兜底
 const handleImageError = (event) => {
@@ -109,21 +129,86 @@ const handleImageError = (event) => {
 onMounted(async () => {
   try {
     const res = await getHotSpots();
-    if (res.success && res.data && res.data.length > 0) {
-      hotSpots.value = res.data;
-    } else {
-      console.log("接口返回数据为空");
+    // 适配不同返回格式
+    let spotsData = [];
+    if (res.success || res.code === 200) {
+      // 处理可能的数据结构
+      if (res.data && res.data.items) {
+        spotsData = res.data.items;
+      } else if (Array.isArray(res.data)) {
+        spotsData = res.data;
+      } else if (res.data && Array.isArray(res.data.results)) {
+        spotsData = res.data.results;
+      } else if (res.data && Array.isArray(res.data.recommendations)) {
+        spotsData = res.data.recommendations;
+      }
     }
+    hotSpots.value = spotsData;
+    console.log("热门景点加载成功:", spotsData.length, "条");
   } catch (error) {
     console.error("加载热门景点失败:", error);
   }
 });
 
-const handleSearch = () => {
-  if (keyword.value.trim()) {
-    router.push({ path: "/text-recommend", query: { keyword: keyword.value } });
+// ==================== AI 智能问答 ====================
+const handleSearch = async () => {
+  const query = keyword.value.trim();
+  if (!query) {
+    alert("请输入您的问题");
+    return;
+  }
+
+  isLoading.value = true;
+  aiReply.value = "";
+  aiSpots.value = [];
+  showAIResult.value = false;
+
+  try {
+    const response = await aiChat(query);
+
+    if (response.code === 200 && response.success) {
+      const data = response.data;
+      aiReply.value = data.reply || "抱歉，我没有找到相关信息";
+      if (data.spots && Array.isArray(data.spots)) {
+        aiSpots.value = data.spots;
+      }
+      showAIResult.value = true;
+    } else {
+      aiReply.value = response.message || "AI 服务暂时不可用，请稍后再试";
+      showAIResult.value = true;
+    }
+  } catch (error) {
+    console.error("AI 问答请求失败:", error);
+    aiReply.value = "网络连接失败，请检查网络后重试";
+    showAIResult.value = true;
+  } finally {
+    isLoading.value = false;
   }
 };
+
+onMounted(async () => {
+  try {
+    const res = await getHotSpots();
+    // 适配不同返回格式
+    let spotsData = [];
+    if (res.success || res.code === 200) {
+      // 处理可能的数据结构
+      if (res.data && res.data.items) {
+        spotsData = res.data.items;
+      } else if (Array.isArray(res.data)) {
+        spotsData = res.data;
+      } else if (res.data && Array.isArray(res.data.results)) {
+        spotsData = res.data.results;
+      } else if (res.data && Array.isArray(res.data.recommendations)) {
+        spotsData = res.data.recommendations;
+      }
+    }
+    hotSpots.value = spotsData;
+    console.log("热门景点加载成功:", spotsData.length, "条");
+  } catch (error) {
+    console.error("加载热门景点失败:", error);
+  }
+});
 
 const goToImageRec = () => {
   router.push("/image-recognize");
@@ -140,9 +225,18 @@ const goToHistory = () => {
 const goToDetail = (id) => {
   router.push(`/detail/${id}`);
 };
+
+// ==================== 跳转用户中心（带登录检查） ====================
+const goToProfile = () => {
+  if (!checkLogin("查看个人中心")) {
+    return;
+  }
+  router.push("/profile");
+};
 </script>
 
 <style scoped>
+/* ==================== 基础样式 ==================== */
 .home {
   min-height: 100vh;
   background: #f5f7fa;
@@ -172,6 +266,19 @@ const goToDetail = (id) => {
   gap: 16px;
 }
 
+.user-icon {
+  font-size: 24px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .history-icon {
   font-size: 24px;
   cursor: pointer;
@@ -194,6 +301,7 @@ const goToDetail = (id) => {
   padding: 0 16px;
 }
 
+/* ==================== AI 问答搜索栏样式 ==================== */
 .search-box {
   display: flex;
   gap: 12px;
@@ -201,31 +309,103 @@ const goToDetail = (id) => {
   margin-bottom: 20px;
 }
 
-.search-box input {
+.ai-search-box {
+  background: white;
+  border-radius: 28px;
+  padding: 4px 4px 4px 16px;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.25);
+  border: 2px solid rgba(102, 126, 234, 0.15);
+  transition: all 0.3s ease;
+  align-items: center;
+  width: 100%;
+}
+
+.ai-search-box:focus-within {
+  border-color: #667eea;
+  box-shadow: 0 4px 24px rgba(102, 126, 234, 0.35);
+}
+
+.ai-search-icon {
+  font-size: 20px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.ai-input {
   flex: 1;
   height: 48px;
-  padding: 0 18px;
+  padding: 0 12px;
   border: none;
-  border-radius: 24px;
-  background: white;
-  font-size: 14px;
+  background: transparent;
+  font-size: 15px;
   outline: none;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  color: #333;
 }
 
-.search-box button {
-  width: 80px;
+.ai-input::placeholder {
+  color: #aaa;
+  font-size: 14px;
+}
+
+.ai-search-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   height: 48px;
+  padding: 0 22px;
   border: none;
   border-radius: 24px;
-  background: white;
-  color: #667eea;
-  font-size: 14px;
-  font-weight: bold;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  width: auto;
 }
 
+.ai-search-btn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+}
+
+.ai-search-btn:active {
+  transform: scale(0.96);
+}
+
+.btn-icon {
+  font-size: 16px;
+}
+
+/* ==================== 移动端适配 ==================== */
+@media (max-width: 480px) {
+  .ai-search-box {
+    padding: 4px 4px 4px 12px;
+  }
+
+  .ai-input {
+    font-size: 14px;
+    height: 44px;
+  }
+
+  .ai-search-btn {
+    padding: 0 16px;
+    height: 44px;
+    font-size: 13px;
+  }
+
+  .btn-text {
+    display: none;
+  }
+
+  .btn-icon {
+    font-size: 20px;
+  }
+}
+
+/* ==================== 功能入口样式 ==================== */
 .function-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -266,6 +446,7 @@ const goToDetail = (id) => {
   display: block;
 }
 
+/* ==================== 热门景点样式 ==================== */
 .section-title {
   display: flex;
   justify-content: space-between;
@@ -362,6 +543,7 @@ const goToDetail = (id) => {
   border-radius: 10px;
 }
 
+/* ==================== 骨架屏样式 ==================== */
 .skeleton-list {
   display: flex;
   flex-direction: column;

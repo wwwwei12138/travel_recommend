@@ -156,10 +156,22 @@
 import { ref, onMounted } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import Header from "@/components/Header.vue";
-import { recByText } from "@/api/index.js";
+import {
+  recByText,
+  getSearchHistory,
+  saveSearchHistory as apiSaveSearchHistory,
+  clearSearchHistory as apiClearSearchHistory,
+} from "@/api/index.js";
+import { useUserStore } from "@/stores/user";
+
+// ==================== 接口配置（从 api/index.js 同步） ====================
+// 注意：USE_MOCK 的值需要与 api/index.js 中的保持一致
+// 当前 api/index.js 中 USE_MOCK = true，如需调用真实接口请改为 false
+const USE_MOCK = true; // 此变量仅用于判断，实际调用由 api 函数内部处理
 
 const router = useRouter();
 const route = useRoute();
+const userStore = useUserStore();
 
 // ==================== 响应式数据 ====================
 const keyword = ref(route.query.keyword || ""); // 搜索关键词
@@ -228,29 +240,101 @@ const recommendSpots = ref([
 // 建议标签（搜索无结果时显示）
 const suggestTags = ["自然风光", "历史建筑", "博物馆", "海岛", "古城"];
 
-// ==================== 搜索历史管理 ====================
-const loadSearchHistory = () => {
-  const history = localStorage.getItem("searchHistory");
-  if (history) {
-    searchHistoryList.value = JSON.parse(history).slice(0, 10);
+// ==================== 登录检查方法 ====================
+const checkLogin = (actionName = "执行此操作") => {
+  if (!userStore.isLoggedIn) {
+    alert(`请先登录后再${actionName}`);
+    router.push("/login");
+    return false;
+  }
+  return true;
+};
+
+// ==================== 搜索历史管理（根据 USE_MOCK 切换） ====================
+const loadSearchHistory = async () => {
+  // 未登录用户不加载搜索历史
+  if (!userStore.isLoggedIn) {
+    searchHistoryList.value = [];
+    return;
+  }
+
+  if (USE_MOCK) {
+    // Mock 模式：从 localStorage 读取
+    const history = localStorage.getItem("searchHistory");
+    if (history) {
+      searchHistoryList.value = JSON.parse(history).slice(0, 10);
+    }
+  } else {
+    // 真实接口模式：调用后端 API
+    try {
+      const res = await getSearchHistory();
+      if (res.success && res.data) {
+        searchHistoryList.value = res.data.slice(0, 10);
+      } else {
+        searchHistoryList.value = [];
+      }
+    } catch (error) {
+      console.error("加载搜索历史失败:", error);
+      searchHistoryList.value = [];
+    }
   }
 };
 
-const saveSearchHistory = (keyword) => {
-  const histories = JSON.parse(localStorage.getItem("searchHistory") || "[]");
-  // 去重（删除相同关键词的旧记录）
-  const newHistories = histories.filter((item) => item.keyword !== keyword);
-  // 将新搜索记录添加到最前面
-  newHistories.unshift({ keyword, searchedAt: new Date().toISOString() });
-  // 只保留最近 20 条
-  const finalHistories = newHistories.slice(0, 20);
-  localStorage.setItem("searchHistory", JSON.stringify(finalHistories));
-  searchHistoryList.value = finalHistories.slice(0, 10);
+const saveSearchHistory = async (keyword) => {
+  // 未登录用户不保存搜索历史
+  if (!userStore.isLoggedIn) {
+    return;
+  }
+
+  if (USE_MOCK) {
+    // Mock 模式：保存到 localStorage
+    const histories = JSON.parse(localStorage.getItem("searchHistory") || "[]");
+    // 去重（删除相同关键词的旧记录）
+    const newHistories = histories.filter((item) => item.keyword !== keyword);
+    // 将新搜索记录添加到最前面
+    newHistories.unshift({ keyword, searchedAt: new Date().toISOString() });
+    // 只保留最近 20 条
+    const finalHistories = newHistories.slice(0, 20);
+    localStorage.setItem("searchHistory", JSON.stringify(finalHistories));
+    searchHistoryList.value = finalHistories.slice(0, 10);
+  } else {
+    // 真实接口模式：调用后端 API
+    try {
+      const res = await apiSaveSearchHistory(keyword);
+      if (res.success) {
+        // 重新加载搜索历史
+        await loadSearchHistory();
+      }
+    } catch (error) {
+      console.error("保存搜索历史失败:", error);
+    }
+  }
 };
 
-const clearSearchHistory = () => {
-  localStorage.removeItem("searchHistory");
-  searchHistoryList.value = [];
+const clearSearchHistory = async () => {
+  // 未登录用户不能清空
+  if (!checkLogin("清空搜索历史")) {
+    return;
+  }
+
+  if (USE_MOCK) {
+    // Mock 模式：从 localStorage 清空
+    localStorage.removeItem("searchHistory");
+    searchHistoryList.value = [];
+  } else {
+    // 真实接口模式：调用后端 API
+    try {
+      const res = await apiClearSearchHistory();
+      if (res.success) {
+        searchHistoryList.value = [];
+      } else {
+        alert(res.message || "清空失败");
+      }
+    } catch (error) {
+      console.error("清空搜索历史失败:", error);
+      alert("清空失败，请重试");
+    }
+  }
 };
 
 // ==================== 输入防抖 ====================
@@ -268,13 +352,14 @@ const handleSearch = async () => {
     return;
   }
 
-  // 保存搜索历史
-  saveSearchHistory(searchKeyword);
+  // 保存搜索历史（仅登录用户）
+  await saveSearchHistory(searchKeyword);
 
   loading.value = true;
   searched.value = true;
 
   try {
+    // recByText 接口内部已根据 USE_MOCK 自动切换 Mock/真实接口
     const res = await recByText(searchKeyword);
 
     if (res.success) {
