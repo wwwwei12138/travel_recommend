@@ -4,24 +4,24 @@
       <!-- 左侧装饰区 -->
       <div class="login-decoration">
         <div class="decoration-content">
-          <div class="travel-icon">✈️</div>
+          <div class="travel-icon"><Icon name="plane" :size="36" /></div>
           <h1>景点推荐</h1>
           <p>发现身边的美好风景</p>
           <div class="feature-list">
             <div class="feature-item">
-              <span class="feature-icon">🏞️</span>
+              <span class="feature-icon"><Icon name="image" :size="24" /></span>
               <span>热门景点推荐</span>
             </div>
             <div class="feature-item">
-              <span class="feature-icon">🔍</span>
+              <span class="feature-icon"><Icon name="search" :size="24" /></span>
               <span>AI智能识别</span>
             </div>
             <div class="feature-item">
-              <span class="feature-icon">📝</span>
+              <span class="feature-icon"><Icon name="edit" :size="24" /></span>
               <span>真实用户评价</span>
             </div>
             <div class="feature-item">
-              <span class="feature-icon">❤️</span>
+              <span class="feature-icon"><Icon name="heart" :size="24" color="#e91e63" /></span>
               <span>收藏精彩瞬间</span>
             </div>
           </div>
@@ -44,7 +44,7 @@
           <div class="form-group">
             <label>用户名</label>
             <div class="input-wrapper">
-              <span class="input-icon">👤</span>
+              <span class="input-icon"><Icon name="user" :size="18" /></span>
               <input
                 type="text"
                 v-model="loginForm.username"
@@ -89,7 +89,7 @@
             <div class="form-group half">
               <label>用户名 *</label>
               <div class="input-wrapper">
-                <span class="input-icon">👤</span>
+                <span class="input-icon"><Icon name="user" :size="18" /></span>
                 <input
                   type="text"
                   v-model="registerForm.username"
@@ -101,7 +101,7 @@
             <div class="form-group half">
               <label>昵称</label>
               <div class="input-wrapper">
-                <span class="input-icon">✨</span>
+                <span class="input-icon"><Icon name="scan" :size="18" /></span>
                 <input
                   type="text"
                   v-model="registerForm.nickname"

@@ -9,7 +9,7 @@
         @click="toggleCollect"
         :class="{ collected: isCollected }"
       >
-        {{ isCollected ? "❤️" : "🤍" }}
+        <Icon :name="isCollected ? 'heart' : 'heart_line'" :size="22" :color="isCollected ? '#e91e63' : '#999'" />
       </div>
     </div>
 
@@ -27,7 +27,7 @@
       <div class="info-card">
         <h1>{{ spotDetail.name }}</h1>
         <div class="rating-row">
-          <div class="rating">⭐ {{ spotDetail.rating }}</div>
+          <div class="rating"><Icon name="star" :size="16" color="#ff9800" /> {{ spotDetail.rating }}</div>
           <div class="reviews">{{ spotDetail.reviews }}条评论</div>
           <div class="price">
             {{ spotDetail.price === 0 ? "免费" : "¥" + spotDetail.price }}
@@ -41,24 +41,24 @@
       <!-- 地址信息卡片 -->
       <div class="info-card">
         <div class="info-item">
-          <span class="icon">📍</span><span class="label">地址</span
+          <span class="icon"><Icon name="location" :size="18" /></span><span class="label">地址</span
           ><span class="value">{{ spotDetail.address }}</span>
         </div>
         <div class="info-item">
-          <span class="icon">🕐</span><span class="label">开放时间</span
+          <span class="icon"><Icon name="clock" :size="18" /></span><span class="label">开放时间</span
           ><span class="value">{{ spotDetail.openingHours }}</span>
         </div>
       </div>
 
       <!-- 景点介绍卡片 -->
       <div class="intro-card">
-        <h3>🏷️ 景点介绍</h3>
+        <h3><Icon name="tag" :size="18" /> 景点介绍</h3>
         <p>{{ spotDetail.intro }}</p>
       </div>
 
       <!-- 路线推荐（带图片） -->
       <div class="route-card">
-        <h3>🚗 推荐路线</h3>
+        <h3><Icon name="route" :size="18" /> 推荐路线</h3>
         <div class="route-list">
           <div
             class="route-item"
@@ -87,7 +87,7 @@
 
       <!-- 美食推荐 -->
       <div class="food-card">
-        <h3>🍜 周边美食</h3>
+        <h3><Icon name="food" :size="18" /> 周边美食</h3>
         <div class="food-list">
           <div
             class="food-item"
@@ -114,9 +114,9 @@
       <!-- 用户评论 -->
       <div class="comments-card">
         <div class="comments-header">
-          <h3>💬 用户评论</h3>
+          <h3><Icon name="comment" :size="18" /> 用户评论</h3>
           <div class="add-comment-btn" @click="showCommentModal = true">
-            ✍️ 写评论
+            <Icon name="edit" :size="14" /> 写评论
           </div>
         </div>
         <div class="comment-list">
@@ -158,7 +158,7 @@
               </div>
               <div class="comment-actions">
                 <span class="like-btn" @click="likeComment(idx)"
-                  >👍 {{ comment.likes || 0 }}</span
+                  ><Icon name="like" :size="14" /> {{ comment.likes || 0 }}</span
                 >
                 <span class="reply-btn" @click="showReplyModal(idx)">回复</span>
               </div>
@@ -175,9 +175,9 @@
         @click="toggleCollect"
         :class="{ collected: isCollected }"
       >
-        {{ isCollected ? "❤️ 已收藏" : "🤍 收藏" }}
+        <Icon :name="isCollected ? 'heart' : 'heart_line'" :size="18" :color="isCollected ? '#e91e63' : '#666'" /> {{ isCollected ? "已收藏" : "收藏" }}
       </button>
-      <button class="history-btn" @click="saveToHistory">📝 保存到历史</button>
+      <button class="history-btn" @click="saveToHistory"><Icon name="history" :size="18" /> 保存到历史</button>
     </div>
 
     <!-- 加载组件 -->
@@ -853,7 +853,7 @@ const loadDetail = async () => {
     // 优先调用后端接口
     const res = await getSpotDetail(id);
 
-    if (res.success && res.data) {
+    if (res.code === 200 && res.data) {
       // 接口返回成功，使用接口数据
       spotDetail.value = res.data;
 

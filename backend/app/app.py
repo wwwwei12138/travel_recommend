@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import spot, recommend
+from app.routers import spot, recommend, chat
 from app.database import db
 from app.services.recommend_service import init_tfidf
 
@@ -23,6 +23,7 @@ app.add_middleware(
 # 注册路由
 app.include_router(spot.router)
 app.include_router(recommend.router)
+app.include_router(chat.router)
 
 
 @app.on_event("startup")

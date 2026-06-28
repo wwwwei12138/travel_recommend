@@ -14,7 +14,7 @@
           style="display: none"
         />
         <div v-if="!previewImage" class="upload-placeholder">
-          <div class="upload-icon">📷</div>
+          <div class="upload-icon"><Icon name="camera" :size="64" /></div>
           <p>点击选择图片</p>
           <p class="tips">支持 JPG、PNG 格式，最大 5MB</p>
         </div>
@@ -42,7 +42,7 @@
       <!-- 识别结果（添加图片兜底） -->
       <div class="result-section" v-if="recognizeResults.length > 0">
         <div class="result-header">
-          <h3>📷 识别结果</h3>
+          <h3><Icon name="camera" :size="16" /> 识别结果</h3>
           <span>共找到 {{ recognizeResults.length }} 个相关景点</span>
         </div>
         <div class="result-list">
@@ -82,7 +82,7 @@
         class="no-result"
         v-else-if="recognized && recognizeResults.length === 0"
       >
-        <div class="no-result-icon">🔍</div>
+        <div class="no-result-icon"><Icon name="search" :size="64" /></div>
         <p>未识别到相关景点</p>
         <p class="hint">请尝试上传更清晰的图片，或选择其他图片</p>
         <button class="retry-btn" @click="resetUpload">重新上传</button>
@@ -90,7 +90,7 @@
 
       <!-- 初始提示 -->
       <div class="init-tip" v-else>
-        <p>✨ 上传一张景点照片，AI 帮你识别是哪里</p>
+        <p><Icon name="scan" :size="16" /> 上传一张景点照片，AI 帮你识别是哪里</p>
       </div>
     </div>
   </div>

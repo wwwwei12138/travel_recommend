@@ -3,10 +3,10 @@
     <!-- 顶部导航 -->
     <div class="header">
       <div class="header-top">
-        <h1>🏝️ 景点推荐</h1>
+        <h1><Icon name="home" :size="28" style="margin-right:6px" />景点推荐</h1>
         <div class="header-actions">
-          <span class="user-icon" @click="goToProfile">👤</span>
-          <span class="history-icon" @click="goToHistory">📋</span>
+          <span class="header-icon" @click="goToProfile"><Icon name="user" :size="22" /></span>
+          <span class="header-icon" @click="goToHistory"><Icon name="history" :size="22" /></span>
         </div>
       </div>
       <p>发现身边的美好风景</p>
@@ -15,34 +15,49 @@
     <div class="container">
       <!-- AI 问答搜索栏 -->
       <div class="search-box ai-search-box">
-        <div class="ai-search-icon">🤖</div>
+        <div class="ai-search-icon"></div>
         <input
           type="text"
           v-model="keyword"
-          placeholder="问 AI：推荐适合拍照的景点、周边美食..."
+          placeholder="试试问AI：推荐适合拍照的景点、周边美食..."
           @keyup.enter="handleSearch"
           class="ai-input"
         />
-        <button @click="handleSearch" class="ai-search-btn">
-          <span class="btn-text">AI 问答</span>
+        <button @click="handleSearch" class="ai-search-btn" :disabled="isLoading">
+          <span class="btn-text">{{ isLoading ? '思考中...' : 'AI 问答' }}</span>
           <span class="btn-icon">✨</span>
         </button>
+      </div>
+
+      <!-- AI 问答结果 -->
+      <div class="ai-result" v-if="showAIResult">
+        <div class="ai-result-header">
+          <span class="ai-avatar"><Icon name="ai" :size="32" /></span>
+          <span class="ai-name">旅小宝</span>
+        </div>
+        <div class="ai-reply" v-html="aiReplyHtml"></div>
+        <div class="ai-spots" v-if="aiSpots.length > 0">
+          <div class="ai-spot-item" v-for="spot in aiSpots" :key="spot.id" @click="goToDetail(spot.id)">
+            <span class="spot-name">{{ spot.name }}</span>
+            <span class="spot-arrow">→</span>
+          </div>
+        </div>
       </div>
 
       <!-- 功能入口区域 -->
       <div class="function-grid">
         <div class="function-item" @click="goToImageRec">
-          <div class="function-icon camera">📷</div>
+          <div class="function-icon"><Icon name="camera" :size="32" /></div>
           <span>拍照识景</span>
           <span class="function-desc">上传图片识别</span>
         </div>
         <div class="function-item" @click="goToTextRecommend">
-          <div class="function-icon search">🔍</div>
+          <div class="function-icon"><Icon name="search" :size="32" /></div>
           <span>文本推荐</span>
           <span class="function-desc">输入关键词搜索</span>
         </div>
         <div class="function-item" @click="goToHistory">
-          <div class="function-icon history">📋</div>
+          <div class="function-icon"><Icon name="history" :size="32" /></div>
           <span>历史记录</span>
           <span class="function-desc">浏览/搜索/收藏</span>
         </div>
@@ -50,7 +65,7 @@
 
       <!-- 热门景点标题 -->
       <div class="section-title">
-        <h2>🔥 热门推荐</h2>
+        <h2><Icon name="hot" :size="22" color="#ff6b6b" /> 热门推荐</h2>
         <span class="more" @click="goToTextRecommend">查看更多 →</span>
       </div>
 
@@ -100,15 +115,29 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
-import { getHotSpots } from "@/api/index.js";
+import { getHotSpots, aiChat } from "@/api/index.js";
 import { useUserStore } from "@/stores/user";
 
 const router = useRouter();
 const userStore = useUserStore();
 const keyword = ref("");
 const hotSpots = ref([]);
+
+// AI 问答状态
+const isLoading = ref(false);
+const aiReply = ref("");
+const aiSpots = ref([]);
+const showAIResult = ref(false);
+
+// 将 Markdown 风格文本转为 HTML（简单处理）
+const aiReplyHtml = computed(() => {
+  if (!aiReply.value) return "";
+  return aiReply.value
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+});
 
 // ==================== 登录检查方法 ====================
 const checkLogin = (actionName = "执行此操作") => {
@@ -129,10 +158,8 @@ const handleImageError = (event) => {
 onMounted(async () => {
   try {
     const res = await getHotSpots();
-    // 适配不同返回格式
     let spotsData = [];
     if (res.success || res.code === 200) {
-      // 处理可能的数据结构
       if (res.data && res.data.items) {
         spotsData = res.data.items;
       } else if (Array.isArray(res.data)) {
@@ -166,8 +193,8 @@ const handleSearch = async () => {
   try {
     const response = await aiChat(query);
 
-    if (response.code === 200 && response.success) {
-      const data = response.data;
+    if (response.code === 200) {
+      const data = response.data || {};
       aiReply.value = data.reply || "抱歉，我没有找到相关信息";
       if (data.spots && Array.isArray(data.spots)) {
         aiSpots.value = data.spots;
@@ -186,30 +213,6 @@ const handleSearch = async () => {
   }
 };
 
-onMounted(async () => {
-  try {
-    const res = await getHotSpots();
-    // 适配不同返回格式
-    let spotsData = [];
-    if (res.success || res.code === 200) {
-      // 处理可能的数据结构
-      if (res.data && res.data.items) {
-        spotsData = res.data.items;
-      } else if (Array.isArray(res.data)) {
-        spotsData = res.data;
-      } else if (res.data && Array.isArray(res.data.results)) {
-        spotsData = res.data.results;
-      } else if (res.data && Array.isArray(res.data.recommendations)) {
-        spotsData = res.data.recommendations;
-      }
-    }
-    hotSpots.value = spotsData;
-    console.log("热门景点加载成功:", spotsData.length, "条");
-  } catch (error) {
-    console.error("加载热门景点失败:", error);
-  }
-});
-
 const goToImageRec = () => {
   router.push("/image-recognize");
 };
@@ -226,7 +229,6 @@ const goToDetail = (id) => {
   router.push(`/detail/${id}`);
 };
 
-// ==================== 跳转用户中心（带登录检查） ====================
 const goToProfile = () => {
   if (!checkLogin("查看个人中心")) {
     return;
@@ -266,8 +268,7 @@ const goToProfile = () => {
   gap: 16px;
 }
 
-.user-icon {
-  font-size: 24px;
+.header-icon {
   cursor: pointer;
   padding: 8px;
   border-radius: 50%;
@@ -277,19 +278,11 @@ const goToProfile = () => {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.2s;
 }
 
-.history-icon {
-  font-size: 24px;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.header-icon:hover {
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .header p {
@@ -326,7 +319,8 @@ const goToProfile = () => {
 }
 
 .ai-search-icon {
-  font-size: 20px;
+  display: flex;
+  align-items: center;
   margin-right: 4px;
   flex-shrink: 0;
 }
@@ -363,15 +357,19 @@ const goToProfile = () => {
   transition: all 0.3s ease;
   white-space: nowrap;
   flex-shrink: 0;
-  width: auto;
 }
 
-.ai-search-btn:hover {
+.ai-search-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.ai-search-btn:hover:not(:disabled) {
   transform: scale(1.02);
   box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
 }
 
-.ai-search-btn:active {
+.ai-search-btn:active:not(:disabled) {
   transform: scale(0.96);
 }
 
@@ -379,30 +377,80 @@ const goToProfile = () => {
   font-size: 16px;
 }
 
-/* ==================== 移动端适配 ==================== */
-@media (max-width: 480px) {
-  .ai-search-box {
-    padding: 4px 4px 4px 12px;
-  }
+/* ==================== AI 问答结果样式 ==================== */
+.ai-result {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  animation: fadeIn 0.3s ease;
+}
 
-  .ai-input {
-    font-size: 14px;
-    height: 44px;
-  }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-  .ai-search-btn {
-    padding: 0 16px;
-    height: 44px;
-    font-size: 13px;
-  }
+.ai-result-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
 
-  .btn-text {
-    display: none;
-  }
+.ai-avatar {
+  font-size: 28px;
+}
 
-  .btn-icon {
-    font-size: 20px;
-  }
+.ai-name {
+  font-size: 15px;
+  font-weight: bold;
+  color: #667eea;
+}
+
+.ai-reply {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.ai-reply :deep(strong) {
+  color: #667eea;
+}
+
+.ai-spots {
+  margin-top: 12px;
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+}
+
+.ai-spot-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f5f7fa;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.ai-spot-item:hover {
+  background: #eef0ff;
+}
+
+.spot-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.spot-arrow {
+  color: #667eea;
+  font-size: 16px;
 }
 
 /* ==================== 功能入口样式 ==================== */
@@ -598,12 +646,33 @@ const goToProfile = () => {
 }
 
 @keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ==================== 移动端适配 ==================== */
+@media (max-width: 480px) {
+  .ai-search-box {
+    padding: 4px 4px 4px 12px;
   }
-  50% {
-    opacity: 0.5;
+
+  .ai-input {
+    font-size: 14px;
+    height: 44px;
+  }
+
+  .ai-search-btn {
+    padding: 0 16px;
+    height: 44px;
+    font-size: 13px;
+  }
+
+  .btn-text {
+    display: none;
+  }
+
+  .btn-icon {
+    font-size: 20px;
   }
 }
 </style>

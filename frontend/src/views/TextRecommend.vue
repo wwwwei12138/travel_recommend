@@ -14,13 +14,13 @@
           @input="handleInput"
         />
         <button @click="handleSearch" :disabled="loading || !keyword.trim()">
-          {{ loading ? "搜索中..." : "🔍 搜索" }}
+          {{ loading ? "搜索中..." : "搜索" }}
         </button>
       </div>
 
       <!-- ==================== 热门搜索标签 ==================== -->
       <div class="hot-tags">
-        <span class="tag-title">🔥 热门搜索：</span>
+        <span class="tag-title"><Icon name="hot" :size="16" color="#ff6b6b" /> 热门搜索：</span>
         <span
           class="tag"
           v-for="tag in hotTags"
@@ -40,7 +40,7 @@
         v-if="searchHistoryList.length > 0 && !searched"
       >
         <div class="history-header">
-          <span>📋 最近搜索</span>
+          <span><Icon name="history" :size="16" /> 最近搜索</span>
           <span class="clear-history" @click="clearSearchHistory">清空</span>
         </div>
         <div class="history-list">
@@ -67,7 +67,7 @@
       <!-- ==================== 搜索结果列表 ==================== -->
       <div class="result-section" v-else-if="searchResults.length > 0">
         <div class="result-header">
-          <h3>📋 搜索结果</h3>
+          <h3><Icon name="history" :size="16" /> 搜索结果</h3>
           <span>共找到 {{ total }} 个相关景点</span>
         </div>
         <div class="spot-list">
@@ -79,7 +79,7 @@
           >
             <div class="card-image">
               <img :src="item.imageUrl" :alt="item.name" loading="lazy" />
-              <div class="rating-badge">⭐ {{ item.rating }}</div>
+              <div class="rating-badge"><Icon name="star" :size="12" color="#ff9800" /> {{ item.rating }}</div>
             </div>
             <div class="card-info">
               <h3>{{ item.name }}</h3>
@@ -105,7 +105,7 @@
         class="empty-state"
         v-else-if="searched && searchResults.length === 0"
       >
-        <div class="empty-icon">🔍</div>
+        <div class="empty-icon"><Icon name="search" :size="36" /></div>
         <p>未找到相关景点</p>
         <p class="hint">试试其他关键词吧~ 如：故宫、长城、西湖</p>
         <div class="suggest-tags">

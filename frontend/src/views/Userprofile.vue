@@ -9,7 +9,7 @@
 
     <!-- 未登录状态 -->
     <div class="not-logged-in" v-if="!userStore.isLoggedIn">
-      <div class="empty-avatar">👤</div>
+      <div class="empty-avatar"><Icon name="user" :size="48" /></div>
       <p>您还未登录</p>
       <button class="login-btn" @click="goToLogin">去登录</button>
       <p class="hint">登录后可以收藏景点、发表评论、查看历史记录</p>
@@ -38,23 +38,23 @@
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-value">{{ favoritesCount }}</div>
-          <div class="stat-label">❤️ 收藏</div>
+          <div class="stat-label"><Icon name="heart" :size="14" color="#e91e63" /> 收藏</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">{{ viewHistory.length }}</div>
-          <div class="stat-label">👁️ 浏览</div>
+          <div class="stat-label"><Icon name="history" :size="14" /> 浏览</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">{{ commentsCount }}</div>
-          <div class="stat-label">💬 评论</div>
+          <div class="stat-label"><Icon name="comment" :size="14" /> 评论</div>
         </div>
       </div>
 
       <!-- 信息卡片 -->
       <div class="info-card">
-        <div class="info-title"><span>📋</span> 基本信息</div>
+        <div class="info-title"><Icon name="history" :size="18" /> 基本信息</div>
         <div class="info-item">
-          <span class="info-icon">👤</span>
+          <span class="info-icon"><Icon name="user" :size="16" /></span>
           <span class="info-label">用户名</span>
           <span class="info-value">{{ userStore.userInfo.username }}</span>
         </div>
@@ -77,12 +77,12 @@
       <!-- 菜单列表 -->
       <div class="menu-list">
         <div class="menu-item" @click="goToHistory">
-          <span class="menu-icon">📋</span>
+          <span class="menu-icon"><Icon name="history" :size="18" /></span>
           <span class="menu-title">我的历史记录</span>
           <span class="menu-arrow">→</span>
         </div>
         <div class="menu-item" @click="goToFavorites">
-          <span class="menu-icon">❤️</span>
+          <span class="menu-icon"><Icon name="heart" :size="18" color="#e91e63" /></span>
           <span class="menu-title">我的收藏</span>
           <span class="menu-arrow">→</span>
         </div>
