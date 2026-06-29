@@ -51,12 +51,9 @@ def format_user(user: dict) -> dict:
         "username": user["username"],
         "nickname": user.get("nickname", "") or "",
         "email": user.get("email", "") or "",
-        "avatar": user.get("avatar", "") or "",
-        "bio": user.get("bio", "") or "",
-        "gender": user.get("gender", "") or "",
+        "avatar": user.get("avatar_url", "") or "",
+        "gender": user.get("gender", 0) or 0,
         "phone": user.get("phone", "") or "",
-        "level": user.get("level", 1) or 1,
-        "bg_image": user.get("bg_image", "") or "",
         "joinDate": user.get("created_at", "").strftime("%Y-%m-%d") if user.get("created_at") else "",
     }
 
@@ -101,11 +98,8 @@ async def register(data: dict):
                     "nickname": nickname,
                     "email": email,
                     "avatar": "",
-                    "bio": "",
-                    "gender": "",
+                    "gender": 0,
                     "phone": "",
-                    "level": 1,
-                    "bg_image": "",
                     "joinDate": datetime.date.today().strftime("%Y-%m-%d"),
                 },
                 "token": token,
@@ -128,7 +122,7 @@ async def login(data: dict):
     try:
         cursor = db.mysql.cursor()
         cursor.execute(
-            "SELECT id, username, password, nickname, email, avatar, bio, gender, phone, level, bg_image, created_at FROM users WHERE username = %s",
+            "SELECT id, username, password, nickname, email, avatar_url, gender, phone, created_at FROM users WHERE username = %s",
             (username,),
         )
         user = cursor.fetchone()
@@ -154,10 +148,10 @@ async def update_user_info(data: dict):
 
         nickname = data.get("nickname")
         email = data.get("email")
-        bio = data.get("bio")
+        # bio = data.get("bio")  # removed from schema
         gender = data.get("gender")
         phone = data.get("phone")
-        bg_image = data.get("bg_image")
+        # bg_image = data.get("bg_image")  # removed from schema
 
         cursor = db.mysql.cursor()
         updates = []
@@ -169,18 +163,14 @@ async def update_user_info(data: dict):
         if email is not None:
             updates.append("email=%s")
             params.append(email)
-        if bio is not None:
-            updates.append("bio=%s")
-            params.append(bio)
+        # bio field removed from schema
         if gender is not None:
             updates.append("gender=%s")
             params.append(gender)
         if phone is not None:
             updates.append("phone=%s")
             params.append(phone)
-        if bg_image is not None:
-            updates.append("bg_image=%s")
-            params.append(bg_image)
+        # bg_image field removed from schema
 
         if updates:
             params.append(user_id)
@@ -189,7 +179,7 @@ async def update_user_info(data: dict):
 
         # 返回更新后的用户信息
         cursor.execute(
-            "SELECT id, username, nickname, email, avatar, bio, gender, phone, level, bg_image, created_at FROM users WHERE id=%s",
+            "SELECT id, username, nickname, email, avatar_url, gender, phone, created_at FROM users WHERE id=%s",
             (user_id,)
         )
         user = cursor.fetchone()
@@ -220,7 +210,7 @@ async def upload_avatar(file: UploadFile = File(...), user_id: int = 0):
 
         # 更新数据库
         cursor = db.mysql.cursor()
-        cursor.execute("UPDATE users SET avatar=%s WHERE id=%s", (avatar_url, user_id))
+        cursor.execute("UPDATE users SET avatar_url=%s WHERE id=%s", (avatar_url, user_id))
         db.mysql.commit()
         cursor.close()
 

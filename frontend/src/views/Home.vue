@@ -16,6 +16,8 @@
       <!-- AI 问答搜索栏 -->
       <div class="search-box ai-search-box">
         <div class="ai-search-icon"></div>
+        <button class="ocr-btn" @click="$refs.ocrInput.click()" :disabled="ocrLoading" title="OCR">📷</button>
+        <input type="file" ref="ocrInput" accept="image/*" style="display:none" @change="onOcrImage" />
         <input
           type="text"
           v-model="keyword"
@@ -122,7 +124,7 @@ import { useUserStore } from "@/stores/user";
 
 const router = useRouter();
 const userStore = useUserStore();
-const keyword = ref("");
+const keyword = ref(""); const ocrLoading = ref(false);
 const hotSpots = ref([]);
 
 // AI 问答状态
@@ -140,6 +142,29 @@ const aiReplyHtml = computed(() => {
 });
 
 // ==================== 登录检查方法 ====================
+
+const onOcrImage = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  ocrLoading.value = true
+  const formData = new FormData()
+  formData.append("image", file)
+  try {
+    const r = await fetch("/api/v1/ocr", { method: "POST", body: formData })
+    const d = await r.json()
+    if (d.code === 200 && d.data && d.data.text) {
+      keyword.value = d.data.text
+      handleSearch()
+    } else {
+      alert("OCR: " + (d.message || "error"))
+    }
+  } catch (err) {
+    alert("OCR fail: " + err.message)
+  } finally {
+    ocrLoading.value = false
+    e.target.value = ""
+  }
+}
 const checkLogin = (actionName = "执行此操作") => {
   if (!userStore.isLoggedIn) {
     alert(`请先登录后再${actionName}`);
@@ -651,6 +676,16 @@ const goToProfile = () => {
 }
 
 /* ==================== 移动端适配 ==================== */
+
+.ocr-btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:36px; height:36px; border:none; border-radius:50%;
+  background:transparent; cursor:pointer; font-size:18px;
+  flex-shrink:0; transition:all 0.2s; margin-right:2px;
+}
+.ocr-btn:hover { background:rgba(102,126,234,0.1); transform:scale(1.1); }
+.ocr-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+.ocr-btn:active:not(:disabled) { transform:scale(0.9); }
 @media (max-width: 480px) {
   .ai-search-box {
     padding: 4px 4px 4px 12px;

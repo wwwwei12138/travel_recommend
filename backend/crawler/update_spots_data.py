@@ -1,10 +1,10 @@
-"""
+﻿"""
 补全所有景点的地址、开放时间和描述信息
 """
 import pymysql
 
 conn = pymysql.connect(
-    host='localhost', port=3306, user='root', password='123456',
+    host='localhost', port=3306, user='root', password='888888',
     database='travel_recommend', charset='utf8mb4'
 )
 cursor = conn.cursor()
