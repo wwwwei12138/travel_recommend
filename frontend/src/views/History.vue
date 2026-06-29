@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="history">
     <!-- 顶部导航 -->
     <div class="page-header">
@@ -820,3 +820,5 @@ onMounted(() => {
   color: #e91e63;
 }
 </style>
+
+

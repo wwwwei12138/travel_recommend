@@ -323,8 +323,21 @@ async def audit_comment(cid: int, data: dict, Authorization: str = Header(None))
     status = data.get("status", 1)
     try:
         c = db.mysql.cursor()
+        # 先获取评论关联的景点ID，用于清除缓存
+        c.execute("SELECT spot_id FROM comments WHERE id=%s", (cid,))
+        comment = c.fetchone()
+        spot_id = comment["spot_id"] if comment else None
+        
         c.execute("UPDATE comments SET status=%s WHERE id=%s", (status, cid))
         db.mysql.commit(); c.close()
+        
+        # 清除该景点的 Redis 缓存，确保下次请求加载最新数据
+        if spot_id:
+            try:
+                db.redis.delete(f"spot:{spot_id}")
+            except Exception:
+                pass
+        
         log_action(admin["uid"], admin["name"], "update" if status==1 else "delete", "comment", cid, detail={"status": status})
         return success(message=f"评论已{'通过' if status==1 else '驳回'}")
     except Exception as e:

@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+﻿from pydantic import BaseModel
 from fastapi import APIRouter, Header
 from app.database import db
 from app.utils.response import success, error
@@ -21,7 +21,7 @@ async def get_favorites(Authorization: str = Header(None)):
     try:
         cursor = db.mysql.cursor()
         cursor.execute("""
-            SELECT s.id, s.name, s.image_url, s.rating, s.intro, s.description, s.tags, f.created_at as collectedAt
+            SELECT s.id, s.name, s.image_url, s.description, s.tags, f.created_at as collectedAt
             FROM favorites f JOIN spots s ON f.spot_id = s.id
             WHERE f.user_id = %s AND f.status = 1 AND s.status = 1
             ORDER BY f.created_at DESC
@@ -82,3 +82,4 @@ async def remove_favorite(spotId: int, Authorization: str = Header(None)):
         return success(message="取消收藏成功")
     except Exception as e:
         return error(message=f"取消收藏失败: {str(e)}", code=500)
+

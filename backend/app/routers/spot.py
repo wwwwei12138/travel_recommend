@@ -1,5 +1,6 @@
-﻿from fastapi import APIRouter
+﻿from fastapi import APIRouter, Header
 from app.database import db
+from app.routers.user import get_current_user_id
 from app.utils.response import success, error
 import json
 
@@ -81,7 +82,7 @@ async def get_all_spots():
     try:
         cursor = db.mysql.cursor()
         cursor.execute(
-            "SELECT id, name, city, description, image_url, tags, buy_url, heat_score, address, opening_hours FROM spots LIMIT 100"
+            "SELECT id, name, city, description, image_url, tags, buy_url, heat_score, address, opening_hours FROM spots WHERE status=1 ORDER BY heat_score DESC LIMIT 20"
         )
         spots = cursor.fetchall()
         cursor.close()
@@ -97,7 +98,7 @@ def _get_spot_comments(spot_id: int) -> list:
     try:
         cursor = db.mysql.cursor()
         cursor.execute(
-            "SELECT c.id, c.user_id, c.rating, c.content, c.likes, c.reply, c.images, c.created_at, u.nickname, u.avatar_url FROM comments c LEFT JOIN users u ON c.user_id = u.id WHERE c.spot_id = %s ORDER BY c.created_at DESC LIMIT 50",
+            "SELECT c.id, c.user_id, c.rating, c.content, c.likes, c.reply, c.images, c.created_at, u.nickname, u.avatar_url FROM comments c LEFT JOIN users u ON c.user_id = u.id WHERE c.spot_id = %s AND c.status = 1 ORDER BY c.created_at DESC LIMIT 50",
             (spot_id,)
         )
         rows = cursor.fetchall()
@@ -223,9 +224,10 @@ async def get_spot_detail(spot_id: int):
 
 
 @router.post("/spot/{spot_id}/comment")
-async def add_comment(spot_id: int, data: dict):
-    """用户发表评论"""
+async def add_comment(spot_id: int, data: dict, Authorization: str = Header(None)):
+    """用户发表评论（支持登录用户和游客）"""
     try:
+        user_id = get_current_user_id(Authorization)
         username = data.get('username', '游客')
         avatar = data.get('avatar', '')
         rating = data.get('rating', 5.0)
@@ -237,8 +239,8 @@ async def add_comment(spot_id: int, data: dict):
 
         cursor = db.mysql.cursor()
         cursor.execute(
-            "INSERT INTO comments (spot_id, user_id, rating, content, images, likes) VALUES (%s, 1, %s, %s, %s, 0)",
-            (spot_id, rating, content, json.dumps(images, ensure_ascii=False))
+            "INSERT INTO comments (spot_id, user_id, username, avatar, rating, content, images, likes, status) VALUES (%s, %s, %s, %s, %s, %s, %s, 0, 0)",
+            (spot_id, user_id, username, avatar, rating, content, json.dumps(images, ensure_ascii=False))
         )
         db.mysql.commit()
         comment_id = cursor.lastrowid
@@ -282,4 +284,5 @@ async def reply_comment(comment_id: int, data: dict):
         return success(message="回复成功")
     except Exception as e:
         return error(message=str(e), code=500)
+
 

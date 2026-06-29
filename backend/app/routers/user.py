@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile, File
+﻿from fastapi import APIRouter, UploadFile, File, Header
 from app.database import db
 from app.utils.response import success, error
 import hashlib
@@ -34,6 +34,19 @@ def generate_token(user_id: int, username: str) -> str:
         "iat": datetime.datetime.utcnow(),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+
+def get_current_user_id(authorization: str = Header(None)):
+    """从 Authorization header 获取当前用户ID（统一供其他路由导入）"""
+    if not authorization:
+        return None
+    try:
+        token = authorization.replace("Bearer ", "").strip()
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload.get("user_id")
+    except Exception:
+        return None
 
 
 def get_user_from_token(token: str):
@@ -235,6 +248,27 @@ async def upload_avatar(file: UploadFile = File(...), user_id: int = 0):
         return error(message=str(e), code=500)
 
 
+@router.get("/info")
+async def get_user_info(Authorization: str = Header(None)):
+    """获取当前登录用户信息"""
+    user_id = get_current_user_id(Authorization)
+    if not user_id:
+        return error(message="未登录或token已过期", code=401)
+    try:
+        cursor = db.mysql.cursor()
+        cursor.execute(
+            "SELECT id, username, nickname, email, avatar_url, gender, phone, created_at FROM users WHERE id=%s AND status=1",
+            (user_id,)
+        )
+        user = cursor.fetchone()
+        cursor.close()
+        if not user:
+            return error(message="用户不存在", code=404)
+        return success(data=format_user(user))
+    except Exception as e:
+        return error(message=str(e), code=500)
+
+
 @router.get("/stats/{user_id}")
 async def get_user_stats(user_id: int):
     """获取用户统计数据"""
@@ -296,3 +330,4 @@ async def get_user_stats(user_id: int):
             "favorites_count": 0,
             "level": 1,
         })
+

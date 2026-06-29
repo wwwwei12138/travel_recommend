@@ -1,11 +1,11 @@
-import pymysql
+﻿import pymysql
 import random
 
 # 本地开发: host='localhost'    Docker部署: host='mysql'
 DB_HOST = 'localhost'
 
 conn = pymysql.connect(
-    host=DB_HOST, port=3306, user='root', password='123456',
+    host=DB_HOST, port=3306, user='root', password='888888',
     database='travel_recommend', charset='utf8mb4'
 )
 cursor = conn.cursor()
