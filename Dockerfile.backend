@@ -14,6 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # 复制后端代码
 COPY backend/ .
+# 复制 nlp 模块（后端推荐服务依赖）
+COPY nlp/ /app/nlp/
 
 # 暴露端口
 EXPOSE 8000

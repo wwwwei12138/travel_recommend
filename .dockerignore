@@ -9,6 +9,5 @@ venv
 dist
 .vscode
 docs
-nlp
 *.md
 query

@@ -38,15 +38,21 @@ app.include_router(history.router)
 @app.on_event("startup")
 async def startup():
     """应用启动时初始化"""
-    init_tfidf()  # 初始化推荐模型
-    print("✅ 推荐模型初始化完成")
+    init_tfidf()  # 初始化推荐模型；数据库不可用时服务仍可启动
+    print("✅ 推荐模型初始化流程完成")
 
 
 @app.on_event("shutdown")
 async def shutdown():
     """应用关闭时释放数据库连接"""
-    db.close_mysql()
-    db.close_redis()
+    try:
+        db.close_mysql()
+    except Exception:
+        pass
+    try:
+        db.close_redis()
+    except Exception:
+        pass
 
 
 @app.get("/")

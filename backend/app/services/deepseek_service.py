@@ -1,54 +1,57 @@
 """
-DeepSeek API 服务封装
-用于 AI 智能问答功能
+DeepSeek API 服务封装。
+
+普通 /chat 保持原有返回格式：{"reply": str, "spots": list}。
+智能推荐编排使用 generate_recommendation_answer(prompt)，只返回自然语言总结。
 """
-import os
+
 import json
+import os
+from typing import Optional
+
 import httpx
+
 from app.config import config
 
-# DeepSeek API 配置
-DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
-DEEPSEEK_API_KEY = config.DEEPSEEK_API_KEY
 
-# 系统提示词，定义 AI 助手的身份和行为
+DEEPSEEK_API_URL = os.getenv("DEEPSEEK_API_URL", "https://api.deepseek.com/v1/chat/completions")
+DEEPSEEK_API_KEY = config.DEEPSEEK_API_KEY or os.getenv("DEEPSEEK_KEY", "")
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+
 SYSTEM_PROMPT = """你是一个专业的旅游景点推荐助手，名叫"旅小宝"。
 你的主要职责是：
 1. 根据用户的需求推荐旅游景点
-2. 回答关于景点的问题（门票、开放时间、交通等）
+2. 回答关于景点的问题
 3. 推荐周边美食和游玩路线
 4. 提供旅游建议和攻略
 
 回答要求：
 - 用中文回答，语气热情友好
-- 推荐景点时尽量具体，包括景点名称、特色、适合人群
-- 如果用户提到某个城市或地区，优先推荐该地区的景点
 - 回答不要太长，控制在 200 字以内
 - 如果用户问的问题与旅游无关，礼貌地引导回旅游话题"""
 
+RECOMMENDATION_SYSTEM_PROMPT = "你是严谨的旅游推荐助手，只能基于用户提供的候选景点数据回答。"
 
-async def chat_with_deepseek(
-    query: str,
+
+class DeepSeekUnavailable(RuntimeError):
+    pass
+
+
+async def _request_deepseek(
+    prompt: str,
+    system_prompt: str,
     temperature: float = 0.7,
     max_tokens: int = 500,
-) -> dict:
-    """
-    调用 DeepSeek API 进行智能问答
-    参数:
-        query: 用户输入的问题
-        temperature: 生成温度（0-1），越高越有创造性
-        max_tokens: 最大生成字数
-    返回:
-        {"reply": str, "spots": list} 格式的响应
-    """
+    timeout: float = 30,
+) -> str:
     if not DEEPSEEK_API_KEY:
-        return {
-            "reply": "AI 服务未配置，请联系管理员设置 DeepSeek API Key",
-            "spots": [],
-        }
+        raise DeepSeekUnavailable("DeepSeek API Key 未配置")
+
+    if not prompt or not prompt.strip():
+        raise DeepSeekUnavailable("DeepSeek 请求内容为空")
 
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=timeout) as client:
             response = await client.post(
                 DEEPSEEK_API_URL,
                 headers={
@@ -56,54 +59,59 @@ async def chat_with_deepseek(
                     "Content-Type": "application/json",
                 },
                 json={
-                    "model": "deepseek-chat",
+                    "model": DEEPSEEK_MODEL,
                     "messages": [
-                        {"role": "system", "content": SYSTEM_PROMPT},
-                        {"role": "user", "content": query},
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": prompt},
                     ],
                     "temperature": temperature,
                     "max_tokens": max_tokens,
                     "stream": False,
                 },
             )
-
-            if response.status_code != 200:
-                error_msg = f"DeepSeek API 返回错误: {response.status_code}"
-                try:
-                    error_detail = response.json()
-                    if "error" in error_detail:
-                        error_msg += f" - {error_detail['error'].get('message', '')}"
-                except json.JSONDecodeError:
-                    pass
-                return {"reply": error_msg, "spots": []}
-
+            response.raise_for_status()
             result = response.json()
-            reply_text = (
-                result.get("choices", [{}])[0]
-                .get("message", {})
-                .get("content", "")
-            )
+    except httpx.TimeoutException as exc:
+        raise DeepSeekUnavailable("DeepSeek 请求超时") from exc
+    except httpx.HTTPError as exc:
+        raise DeepSeekUnavailable(f"DeepSeek 请求失败：{exc}") from exc
+    except ValueError as exc:
+        raise DeepSeekUnavailable("DeepSeek 响应解析失败") from exc
 
-            if not reply_text:
-                return {"reply": "抱歉，AI 暂时无法回答，请稍后再试", "spots": []}
+    reply_text = result.get("choices", [{}])[0].get("message", {}).get("content", "")
+    if not reply_text:
+        raise DeepSeekUnavailable("DeepSeek 响应缺少 answer 字段")
+    return reply_text.strip()
 
-            return {"reply": reply_text, "spots": []}
 
-    except httpx.TimeoutException:
-        return {"reply": "AI 服务响应超时，请稍后再试", "spots": []}
-    except httpx.RequestError as e:
-        return {"reply": f"AI 服务连接失败: {str(e)[:50]}", "spots": []}
-    except Exception as e:
-        return {"reply": f"AI 服务异常: {str(e)[:50]}", "spots": []}
+async def chat_with_deepseek(
+    query: str,
+    temperature: float = 0.7,
+    max_tokens: int = 500,
+) -> dict:
+    try:
+        reply = await _request_deepseek(
+            prompt=query,
+            system_prompt=SYSTEM_PROMPT,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        return {"reply": reply, "spots": []}
+    except DeepSeekUnavailable as exc:
+        return {"reply": str(exc), "spots": []}
+
+
+async def generate_recommendation_answer(prompt: str) -> str:
+    return await _request_deepseek(
+        prompt=prompt,
+        system_prompt=RECOMMENDATION_SYSTEM_PROMPT,
+        temperature=0.4,
+        max_tokens=800,
+        timeout=20,
+    )
 
 
 async def chat_with_deepseek_stream(query: str):
-    """
-    DeepSeek 流式问答（SSE 模式），用于打字机效果
-    参数:
-        query: 用户输入的问题
-    返回: 异步生成器，逐字返回回复内容
-    """
     if not DEEPSEEK_API_KEY:
         yield "AI 服务未配置，请联系管理员设置 DeepSeek API Key"
         return
@@ -118,7 +126,7 @@ async def chat_with_deepseek_stream(query: str):
                     "Content-Type": "application/json",
                 },
                 json={
-                    "model": "deepseek-chat",
+                    "model": DEEPSEEK_MODEL,
                     "messages": [
                         {"role": "system", "content": SYSTEM_PROMPT},
                         {"role": "user", "content": query},
@@ -139,15 +147,10 @@ async def chat_with_deepseek_stream(query: str):
                             break
                         try:
                             chunk = json.loads(data)
-                            content = (
-                                chunk.get("choices", [{}])[0]
-                                .get("delta", {})
-                                .get("content", "")
-                            )
+                            content = chunk.get("choices", [{}])[0].get("delta", {}).get("content", "")
                             if content:
                                 yield content
                         except json.JSONDecodeError:
                             continue
-
-    except Exception as e:
-        yield f"AI 服务异常: {str(e)[:50]}"
+    except Exception as exc:
+        yield f"AI 服务异常: {str(exc)[:50]}"
