@@ -2,7 +2,7 @@
   <div class="detail" v-if="spotDetail">
     <!-- 顶部导航 -->
     <div class="header">
-      <div class="back-btn" @click="goBack">← 返回</div>
+      <div class="back-btn" @click="goBack"><Icon name="back" :size="16" /> 返回</div>
       <h2>{{ spotDetail.name }}</h2>
       <div
         class="collect-btn"
@@ -846,16 +846,16 @@ const loadDetail = async () => {
 
       // 如果接口没有返回 routes/foods/comments，使用默认值
       if (!spotDetail.value.routes || spotDetail.value.routes.length === 0) {
-        spotDetail.value.routes = getDefaultRoutes();
+        spotDetail.value.routes = [];
       }
       if (!spotDetail.value.foods || spotDetail.value.foods.length === 0) {
-        spotDetail.value.foods = getDefaultFoods();
+        spotDetail.value.foods = [];
       }
       if (
         !spotDetail.value.comments ||
         spotDetail.value.comments.length === 0
       ) {
-        spotDetail.value.comments = getDefaultComments();
+        spotDetail.value.comments = [];
       }
     } else {
       // 接口返回失败，使用默认数据
@@ -871,9 +871,9 @@ const loadDetail = async () => {
         address: "北京市东城区景山前街4号",
         openingHours: "08:30-17:00（周一闭馆）",
         price: 60,
-        routes: getDefaultRoutes(),
-        foods: getDefaultFoods(),
-        comments: getDefaultComments(),
+        routes: [],
+        foods: [],
+        comments: [],
       };
     }
 
@@ -910,9 +910,9 @@ const loadDetail = async () => {
       address: "北京市东城区景山前街4号",
       openingHours: "08:30-17:00（周一闭馆）",
       price: 60,
-      routes: getDefaultRoutes(),
-      foods: getDefaultFoods(),
-      comments: getDefaultComments(),
+      routes: [],
+      foods: [],
+      comments: [],
     };
     saveToHistory();
     checkCollectStatus();
@@ -1045,6 +1045,9 @@ onMounted(() => {
   font-size: 16px;
   cursor: pointer;
   padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 .header h2 {
   font-size: 18px;

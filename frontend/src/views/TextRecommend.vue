@@ -70,7 +70,7 @@
           <h3><Icon name="history" :size="16" /> 搜索结果</h3>
           <span>共找到 {{ total }} 个相关景点</span>
         </div>
-        <div class="spot-list">
+      <div class="spot-list">
           <div
             class="spot-card"
             v-for="item in searchResults"
@@ -89,6 +89,14 @@
                   tag
                 }}</span>
               </div>
+              <!-- 匹配度和推荐理由 -->
+              <div class="match-info">
+                <span class="match-score" v-if="item.match_score !== undefined">
+                  <span class="score-bar" :style="scoreBarStyle(item.match_score)"></span>
+                  <span class="score-text">{{ Math.round(item.match_score * 100) }}% 匹配</span>
+                </span>
+              </div>
+              <p class="match-reason" v-if="item.match_reason"><Icon name="lightbulb" :size="14" color="#667eea" /> {{ item.match_reason }}</p>
               <div class="card-footer">
                 <span class="price">{{
                   item.price === 0 ? "免费" : "¥" + item.price
@@ -125,7 +133,7 @@
 
       <!-- ==================== 初始推荐 ==================== -->
       <div class="recommend-section" v-else>
-        <h3>✨ 猜你喜欢</h3>
+        <h3><Icon name="sparkle" :size="18" color="#ff6b6b" /> 猜你喜欢</h3>
         <div class="spot-list">
           <div
             class="spot-card"
@@ -350,10 +358,21 @@ const handleSearch = async () => {
   }
 };
 
-// ==================== 跳转到详情页 ====================
-const goToDetail = (id) => {
-  router.push(`/detail/${id}`);
-};
+  // ==================== 匹配度进度条样式 ====================
+  const scoreBarStyle = (score) => {
+    const pct = Math.round(score * 100);
+    let color = "#e74c3c";
+    if (pct >= 80) color = "#27ae60";
+    else if (pct >= 60) color = "#2ecc71";
+    else if (pct >= 40) color = "#f39c12";
+    else if (pct >= 20) color = "#e67e22";
+    return { width: pct + "%", background: color };
+  };
+
+  // ==================== 跳转到详情页 ====================
+  const goToDetail = (id) => {
+    router.push(`/detail/${id}`);
+  };
 
 // ==================== 加载初始推荐（猜你喜欢-随机5个） ====================
 const loadRecommendSpots = async () => {
@@ -637,6 +656,36 @@ onMounted(() => {
   background: #f0f0ff;
   padding: 2px 8px;
   border-radius: 10px;
+}
+
+/* 匹配度和推荐理由样式 */
+.match-info {
+  margin-bottom: 6px;
+}
+.match-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.score-bar {
+  height: 6px;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+  display: inline-block;
+  max-width: 80px;
+}
+.score-text {
+  font-size: 11px;
+  font-weight: bold;
+  color: #666;
+  white-space: nowrap;
+}
+.match-reason {
+  font-size: 11px;
+  color: #667eea;
+  margin: 4px 0 8px;
+  line-height: 1.4;
 }
 
 .card-footer {

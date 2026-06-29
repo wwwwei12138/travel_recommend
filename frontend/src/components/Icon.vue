@@ -79,6 +79,20 @@ const iconMap = {
   bike: "ri-bike-line",
   car: "ri-car-line",
   
+  // 管理后台
+  chart: "ri-bar-chart-2-line",
+  group: "ri-group-line",
+  map: "ri-map-2-line",
+  message: "ri-chat-4-line",
+  file_list: "ri-file-list-3-line",
+  
+  // 补充
+  calendar: "ri-calendar-2-line",
+  sparkle: "ri-sparkling-line",
+  lightbulb: "ri-lightbulb-line",
+  money: "ri-money-cny-box-line",
+  photo: "ri-camera-fill",
+  
   // 默认备用
   default: "ri-asterisk",
 };

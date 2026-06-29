@@ -4,9 +4,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
-    # 百度API
-    BAIDU_API_KEY = os.getenv("BAIDU_API_KEY")
-    BAIDU_SECRET_KEY = os.getenv("BAIDU_SECRET_KEY")
+    # 百度OCR（通用文字识别）
+    BAIDU_OCR_API_KEY = os.getenv("BAIDU_OCR_API_KEY")
+    BAIDU_OCR_SECRET_KEY = os.getenv("BAIDU_OCR_SECRET_KEY")
+    
+    # 百度地标识别（拍照识景）
+    BAIDU_LANDMARK_API_KEY = os.getenv("BAIDU_LANDMARK_API_KEY")
+    BAIDU_LANDMARK_SECRET_KEY = os.getenv("BAIDU_LANDMARK_SECRET_KEY")
+    
     BAIDU_TOKEN_URL = "https://aip.baidubce.com/oauth/2.0/token"
     BAIDU_LANDMARK_URL = "https://aip.baidubce.com/rest/2.0/image-classify/v1/landmark"
     

@@ -1,4 +1,4 @@
-"""
+﻿"""
 初始化景点路线和美食数据库
 为每个景点添加个性化的推荐路线和周边美食
 """
@@ -6,7 +6,7 @@ import pymysql
 import json
 
 conn = pymysql.connect(
-    host='localhost', port=3306, user='root', password='123456',
+    host='localhost', port=3306, user='root', password='888888',
     database='travel_recommend', charset='utf8mb4'
 )
 cursor = conn.cursor()

@@ -1,6 +1,8 @@
 <template>
   <div class="header">
-    <div class="header-left" @click="goBack" v-if="showBack">← 返回</div>
+    <div class="header-left" @click="goBack" v-if="showBack">
+      <Icon name="back" :size="16" /> 返回
+    </div>
     <div class="header-title">{{ title }}</div>
     <div class="header-right" @click="goToProfile" v-if="showUser">
       <span class="user-icon"><Icon :name="userStore.isLoggedIn ? 'user' : 'logout'" :size="20" /></span>
@@ -11,6 +13,7 @@
 <script setup>
 import { useRouter } from "vue-router";
 import { useUserStore } from "@/stores/user";
+import Icon from "@/components/Icon.vue";
 
 const props = defineProps({
   title: {
@@ -59,16 +62,24 @@ const goToProfile = () => {
 .header-left {
   cursor: pointer;
   font-size: 16px;
-  width: 40px;
+  width: 60px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 .header-title {
   font-size: 18px;
   font-weight: bold;
+  flex: 1;
+  text-align: center;
 }
 .header-right {
   width: 40px;
   text-align: right;
   cursor: pointer;
+  flex-shrink: 0;
 }
 .user-icon {
   font-size: 20px;

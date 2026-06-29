@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from "vue-router";
+﻿import { createRouter, createWebHistory } from "vue-router";
 import { useUserStore } from "@/stores/user";
 
 // ==================== 路由配置 ====================
@@ -63,8 +63,36 @@ const routes = [
     component: () => import("@/views/Userprofile.vue"),
     meta: {
       title: "个人中心",
+    },
+  },
+  {
+    path: "/settings",
+    name: "Settings",
+    component: () => import("@/views/Settings.vue"),
+    meta: {
+      title: "设置",
       requiresAuth: true,
     },
+  },
+  // ==================== 管理后台 ====================
+  {
+    path: "/admin/login",
+    name: "AdminLogin",
+    component: () => import("@/views/admin/AdminLogin.vue"),
+    meta: { title: "管理登录", requiresAuth: false },
+  },
+  {
+    path: "/admin",
+    redirect: "/admin/dashboard",
+    component: () => import("@/views/admin/AdminLayout.vue"),
+    meta: { requiresAuth: false },
+    children: [
+      { path: "dashboard", name: "AdminDashboard", component: () => import("@/views/admin/AdminDashboard.vue"), meta: { title: "管理概览" } },
+      { path: "users", name: "AdminUsers", component: () => import("@/views/admin/AdminUsers.vue"), meta: { title: "用户管理" } },
+      { path: "spots", name: "AdminSpots", component: () => import("@/views/admin/AdminSpots.vue"), meta: { title: "景点管理" } },
+      { path: "comments", name: "AdminComments", component: () => import("@/views/admin/AdminComments.vue"), meta: { title: "评论审核" } },
+      { path: "logs", name: "AdminLogs", component: () => import("@/views/admin/AdminLogs.vue"), meta: { title: "操作日志" } },
+    ],
   },
 ];
 
@@ -128,3 +156,5 @@ router.onError((error) => {
 });
 
 export default router;
+
+

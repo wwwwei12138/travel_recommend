@@ -59,7 +59,7 @@ def init_tfidf():
     global _tfidf_vectorizer, _tfidf_matrix, _spots_data
     
     cursor = db.mysql.cursor()
-    cursor.execute("SELECT id, name, description, tags, image_url, buy_url FROM spots")
+    cursor.execute("SELECT id, name, description, tags, semantic_tags, image_url, buy_url FROM spots")
     _spots_data = cursor.fetchall()
     cursor.close()
     
@@ -67,10 +67,23 @@ def init_tfidf():
         print("⚠️ 未找到景点数据，请先初始化数据库")
         return
     
-    # 构建文档：景点名称 + 描述 + 标签
+    # 构建文档：景点名称 + 描述 + 标签 + 语义标签(如果有)
     documents = []
     for spot in _spots_data:
-        text = f"{spot['name']} {spot['description'] or ''} {spot['tags'] or ''}"
+        semantic = ""
+        if spot.get("semantic_tags"):
+            try:
+                import json
+                st = json.loads(spot["semantic_tags"])
+                semantic = " ".join(st.get("scenes", [])) + " " + \
+                           " ".join(st.get("feelings", [])) + " " + \
+                           " ".join(st.get("activities", [])) + " " + \
+                           " ".join(st.get("landscape_types", [])) + " " + \
+                           " ".join(st.get("keywords_extended", [])) + " " + \
+                           st.get("short_description", "")
+            except:
+                pass
+        text = f"{spot['name']} {spot['description'] or ''} {spot['tags'] or ''} {semantic}"
         documents.append(text)
     
     _tfidf_vectorizer = TfidfVectorizer(token_pattern=r"(?u)\b\w+\b", stop_words=None)
@@ -158,8 +171,21 @@ def generate_match_reason(query_analysis, spot, similarity):
 
 
 def _build_spot_query_text(spot):
-    """构建景点文本用于意图分析"""
-    return f"{spot['name']} {spot.get('description', '') or ''} {spot.get('tags', '') or ''}"
+    """构建景点文本用于意图分析（含语义标签）"""
+    base = f"{spot['name']} {spot.get('description', '') or ''} {spot.get('tags', '') or ''}"
+    if spot.get("semantic_tags"):
+        try:
+            import json
+            st = json.loads(spot["semantic_tags"])
+            semantic = " ".join(st.get("scenes", [])) + " " + \
+                       " ".join(st.get("feelings", [])) + " " + \
+                       " ".join(st.get("activities", [])) + " " + \
+                       " ".join(st.get("landscape_types", [])) + " " + \
+                       " ".join(st.get("keywords_extended", []))
+            return base + " " + semantic
+        except:
+            pass
+    return base
 
 
 async def recommend_by_text(query: str, top_n: int = 5):
@@ -187,12 +213,29 @@ async def recommend_by_text(query: str, top_n: int = 5):
     main_intent = query_analysis.get('main_intent_name', '通用')
     preferred_sentiment = query_analysis.get('preferred_sentiment', 'positive')
 
-    # 如果没有提取到关键词，使用 jieba 兜底
-    if not keywords:
-        import jieba
-        words = jieba.lcut(query)
-        stopwords = {'的', '了', '在', '是', '我', '想', '去', '一个', '地方', '有', '和', '与', '或', '就', '都', '也', '还', '要', '会', '可以'}
-        keywords = [w for w in words if len(w) > 1 and w not in stopwords]
+    # 关键词扩展：将口语化表达转换为语义标签中已有的具体词
+    keyword_expansion_map = {
+        '一家三口': '家庭游',
+        '带小孩': '亲子游',
+        '带娃': '亲子游',
+        '遛娃': '亲子游',
+        '男女朋友': '情侣游',
+        '谈恋爱': '情侣游',
+        '看海': '海景',
+        '看风景': '自然风光',
+        '吃东西': '美食',
+    }
+    for phrase, replacement in keyword_expansion_map.items():
+        if phrase in query and replacement not in keywords:
+            keywords.append(replacement)
+
+    # 过滤通用词（这些词无法区分景点）
+    generic_stopwords = {'哪里', '什么', '怎么', '可以', '这个', '那个', '一个', '地方', '这些', '那些', 
+                         '知道', '一些', '还有', '真的', '不是', '因为', '所以', '然后', '非常',
+                         '比较', '特别', '可能', '应该', '已经', '很多', '太', '很', '好', '挺',
+                         '之后', '之后', '哦', '呵', '哈', '嘿', '啦', '咯', '哟', '呗', '相关',
+                         '三口', '一家', '散散心', '散心', '出去走', '出去', '好玩'}
+    keywords = [k for k in keywords if k not in generic_stopwords]
 
     # ============ 第2步：使用 nlp 情感分析用户查询 ============
     sentiment_result = nlp_analyze_sentiment(query)
@@ -206,102 +249,163 @@ async def recommend_by_text(query: str, top_n: int = 5):
     scored_spots = []
     intent_lexicon = get_intent_lexicon()
 
-    # 先用意图分类 + 关键词匹配景点（NLP核心）
-    main_intents = [cat for cat, score in intents.items() if score > 0]
-    keyword_matched_ids = set()
-    intent_matched_ids = set()
-    
+    # 预解析所有景点的语义标签
+    spot_semantics = []
+    for spot in _spots_data:
+        semantic_data = {"scenes": [], "feelings": [], "activities": [],
+                         "seasons": [], "crowd_types": [], "landscape_types": [],
+                         "keywords_extended": [], "short_description": ""}
+        if spot.get("semantic_tags"):
+            try:
+                import json
+                st = json.loads(spot["semantic_tags"])
+                for k in semantic_data:
+                    v = st.get(k, [])
+                    semantic_data[k] = v if isinstance(v, list) else [str(v)]
+                if st.get("short_description"):
+                    semantic_data["short_description"] = st["short_description"]
+            except:
+                pass
+        spot_semantics.append(semantic_data)
+
+    def _semantic_text(idx):
+        """获取景点所有语义标签拼接文本"""
+        s = spot_semantics[idx]
+        sp = _spots_data[idx]
+        parts = [sp['name'], sp.get('tags',''), sp.get('description','')]
+        for k in ["scenes","feelings","activities","crowd_types","landscape_types","keywords_extended"]:
+            parts.extend(s[k])
+        parts.append(s.get("short_description",""))
+        return " ".join(parts)
+
+    # ============ 双阶段匹配 ============
+    # 阶段1：精确匹配 — 关键词精确命中景点名/标签/描述/语义标签
+    # 阶段2：模糊匹配 — 语义相似度、意图匹配、字符级模糊匹配
+    exact_matched = []    # 精确匹配结果
+    fuzzy_matched = []    # 模糊匹配结果
+
     for idx, spot in enumerate(_spots_data):
         name = spot['name'] or ''
         tags = spot.get('tags', '') or ''
         desc = spot.get('description', '') or ''
-        spot_tags_list = [t.strip() for t in tags.split(',') if t.strip()]
-        
-        # === 方法1：意图分类匹配（核心）===
-        # 检查景点标签是否命中用户的意图分类
-        # 例如：用户意图=scenery（风景），景点标签="海滩,度假,游泳" → 命中
-        for cat in main_intents:
-            cat_name = intent_lexicon.get_category_name(cat)  # "风景"/"文化"/"活动"
-            # 检查景点标签中是否有该分类的关键词特征
-            if cat_name and cat_name in name:
-                intent_matched_ids.add(idx)
-                continue
-            # 检查标签是否包含风景类特征词
-            for tag in spot_tags_list:
-                if tag in ('山水','海边','湖泊','森林','草原','沙漠','雪山','峡谷','海滩','大海','沙滩'):
-                    if cat == 'scenery':
-                        intent_matched_ids.add(idx)
-                        break
-        
-        # === 方法2：关键词精确匹配 ===
-        for kw in keywords:
-            if kw in name or kw in tags or kw in desc:
-                keyword_matched_ids.add(idx)
-                break
-            # 字符级模糊匹配（"海边"→"海" 匹配 "海滩"→"海"）
-            for tag in spot_tags_list:
-                if not tag:
-                    continue
-                if len(kw) >= 2:
-                    common_chars = set(kw) & set(tag)
-                    if len(common_chars) >= 1:
-                        keyword_matched_ids.add(idx)
-                        break
+        sem = spot_semantics[idx]
+        sem_text = _semantic_text(idx)
+        all_text = name + " " + tags + " " + desc + " " + sem_text
 
-    for idx, spot in enumerate(_spots_data):
         tfidf_score = similarities[idx]
+        match_reasons = []
+        is_exact = False
 
-        is_intent_match = idx in intent_matched_ids
-        is_kw_match = idx in keyword_matched_ids
-        
-        # 意图匹配：加0.5，关键词匹配：加0.3
-        intent_bonus = 0.5 if is_intent_match else 0
-        keyword_bonus = 0.3 if is_kw_match else 0
-        
-        # 既无意向又无关键词则跳过
-        if tfidf_score <= 0 and not is_intent_match and not is_kw_match:
+        # === 阶段1：精确匹配 ===
+        # 步骤1a：先检查关键词是否是景点名（最高优先级）
+        name_match = False
+        for kw in keywords:
+            if kw == name or (len(kw) >= 2 and (kw in name or name in kw)):
+                exact_matched.append((idx, 1.0, [f"与「{name}」精确匹配"]))
+                name_match = True
+                break
+        if name_match:
             continue
+        
+        exact_kw = []
+        # 风景词：只检查景点名/景观类型/场景（确保匹配到真正有海的景点）
+        scene_kw_set = {'海边','海滩','大海','海景','沙滩','海滨','海岛','湖','江','海','山','自然风光','山水','湖泊','森林','草原','雪山'}
+        
+        for kw in keywords:
+            # 风景词 → 只匹配景观相关字段
+            if kw in scene_kw_set or any(sk in kw for sk in scene_kw_set) or any(kw in sk for sk in scene_kw_set):
+                landscape_text = " ".join(sem["landscape_types"] + sem["scenes"])
+                if kw in name or kw in tags or kw in desc or kw in landscape_text:
+                    exact_kw.append(kw)
+                    is_exact = True
+            # 城市词 → 匹配城市字段
+            elif kw in spot.get('city','') or spot.get('city','') in kw:
+                exact_kw.append(kw)
+                is_exact = True
+                if spot.get('city'):
+                    match_reasons.append(f"位于「{spot['city']}」")
+            # 其他词 → 正常匹配所有字段
+            else:
+                if kw in name or kw in tags or kw in desc or kw in sem_text:
+                    exact_kw.append(kw)
+                    is_exact = True
+        
+        if is_exact:
+            # 去重
+            unique_kw = list(dict.fromkeys(exact_kw))
+            match_reasons.append(f"匹配关键词「{'、'.join(unique_kw[:3])}」")
+            # 精确匹配基础分 + 额外加分
+            score = 0.6 + min(0.4, len(exact_kw) * 0.15)
+            exact_matched.append((idx, score, match_reasons))
+            continue  # 精确命中就不走模糊匹配了
 
-        # 对景点文本进行意图分析，计算意图匹配度
-        spot_text = _build_spot_query_text(spot)
-        spot_intents = intent_lexicon.extract_intent(spot_text)
+        # === 阶段2：模糊匹配 ===
+        fuzzy_score = 0.0
+        fuzzy_reasons = []
 
-        # 计算意图匹配得分
-        intent_match_score = 0.0
-        if intents and spot_intents:
-            common_intents = set(intents.keys()) & set(spot_intents.keys())
-            if common_intents:
-                for cat in common_intents:
-                    intent_match_score += min(intents[cat], spot_intents.get(cat, 0))
+        # 2a. 关键词字符级模糊匹配
+        for kw in keywords:
+            if len(kw) >= 2:
+                common = set(kw) & set(all_text)
+                if len(common) >= max(1, len(kw) - 1):
+                    fuzzy_score += 0.15
 
-        # 综合评分 = 0.3*tfidf + 0.25*intent_bonus + 0.2*kw_bonus + 0.25*intent_match
-        combined_score = (
-            0.3 * tfidf_score + 
-            0.25 * min(1.0, intent_bonus) + 
-            0.2 * min(1.0, keyword_bonus) + 
-            0.25 * min(1.0, intent_match_score)
-        )
+        # 2b. 意图匹配
+        for cat, cat_score in intents.items():
+            if cat_score <= 0:
+                continue
+            cat_name = intent_lexicon.get_category_name(cat)
 
-        scored_spots.append((idx, combined_score, tfidf_score, intent_match_score))
+            # 分类名在景点文本中
+            if cat_name and cat_name != '通用':
+                if cat_name in all_text:
+                    fuzzy_score += 0.12
+                    if '符合' not in str(fuzzy_reasons):
+                        fuzzy_reasons.append(f"符合「{cat_name}」偏好")
 
-    # 按综合评分排序，关键词匹配的优先
-    scored_spots.sort(key=lambda x: (-x[1], -x[2]))
-    top_spots = scored_spots[:top_n]
+            # 风景 → 景观类型
+            if cat == 'scenery':
+                for t in sem["landscape_types"] + sem["scenes"]:
+                    scene_kw = ('山水','海边','湖泊','森林','草原','沙漠','雪山','峡谷','海滩','大海','沙滩','海滨','海岛','山景','江景','湖景','海景','自然')
+                    if any(sk in t for sk in scene_kw):
+                        fuzzy_score += 0.15
+                        break
+
+            # 人群 → crowd_types
+            if cat == 'audience':
+                for t in sem["crowd_types"]:
+                    for ck in ('亲子','家庭','情侣','浪漫','朋友','闺蜜','团建','独自'):
+                        if ck in t:
+                            fuzzy_score += 0.15
+                            break
+
+            # 活动
+            if cat == 'activity':
+                for t in sem["activities"]:
+                    for ak in ('徒步','爬山','骑行','划船','滑雪','游泳','摄影','拍照','登山','散步','露营'):
+                        if ak in t:
+                            fuzzy_score += 0.15
+                            break
+
+        # 2c. TF-IDF语义相似度
+        fuzzy_score += 0.2 * min(1.0, tfidf_score * 3)
+
+        if fuzzy_score > 0.15:
+            fuzzy_matched.append((idx, min(0.95, fuzzy_score), fuzzy_reasons))
+
+    # 合并结果：精确匹配排前面（60%+分），模糊匹配排后面
+    exact_matched.sort(key=lambda x: -x[1])
+    fuzzy_matched.sort(key=lambda x: -x[1])
+    combined = exact_matched + fuzzy_matched
+    final_spots = combined[:top_n]
 
     # ============ 第5步：构建推荐结果 ============
     results = []
-    for idx, combined, tfidf_score, intent_score in top_spots:
+    for idx, match_score, match_reasons in final_spots:
         spot = _spots_data[idx]
-
-        # 解析标签为数组
         tags_str = spot.get('tags', '') or ''
         tags = [t.strip() for t in tags_str.split(',') if t.strip()]
-
-        match_reason = generate_match_reason(query_analysis, spot, tfidf_score)
-
-        if intent_score > 0.3:
-            match_reason = f"与您的偏好高度相关，" + match_reason
-
+        reason = "，".join(match_reasons) if match_reasons else "相关推荐"
         results.append({
             "id": spot['id'],
             "name": spot['name'],
@@ -311,14 +415,11 @@ async def recommend_by_text(query: str, top_n: int = 5):
             "rating": 4.5,
             "price": 0,
             "reviews": 0,
-            "match_reason": match_reason,
+            "match_score": round(match_score, 2),
+            "match_reason": reason,
         })
 
-    # 如果结果不足，补充随机热门景点（避免每次都相同）
-    if len(results) < top_n:
-        random_spots = get_random_spots(top_n * 2)
-        random.shuffle(random_spots)
-        results.extend(random_spots[:top_n - len(results)])
+    # 结果不足5个也不补充随机（只返回匹配到的）
 
     return {
         "results": results,

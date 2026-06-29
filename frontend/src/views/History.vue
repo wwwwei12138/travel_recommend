@@ -1,12 +1,9 @@
 <template>
   <div class="history">
     <!-- 顶部导航 -->
-    <div class="header">
-      <div class="back-btn" @click="goBack">← 返回</div>
-      <h2>历史记录</h2>
-      <div class="clear-btn" @click="showClearConfirm" v-if="hasAnyData">
-        清空
-      </div>
+    <div class="page-header">
+      <Header title="历史记录" :showBack="true" />
+      <div class="clear-btn" @click="showClearConfirm" v-if="hasAnyData">清空</div>
     </div>
 
     <div class="container">
@@ -80,7 +77,7 @@
               class="delete-btn"
               @click.stop="deleteViewItem(index, item.id)"
             >
-              🗑️
+              <Icon name="delete" :size="18" color="#ccc" />
             </div>
           </div>
         </div>
@@ -111,7 +108,7 @@
               class="delete-btn"
               @click.stop="deleteSearchItem(index, item.keyword)"
             >
-              🗑️
+              <Icon name="delete" :size="18" color="#ccc" />
             </div>
           </div>
         </div>
@@ -143,7 +140,7 @@
               class="delete-btn"
               @click.stop="deleteImageItem(index, item.id)"
             >
-              🗑️
+              <Icon name="delete" :size="18" color="#ccc" />
             </div>
           </div>
         </div>
@@ -170,7 +167,7 @@
               <div class="time">{{ formatTime(item.collectedAt) }}</div>
             </div>
             <div class="delete-btn" @click.stop="deleteCollectItem(item.id)">
-              🗑️
+              <Icon name="delete" :size="18" color="#ccc" />
             </div>
           </div>
         </div>
@@ -202,6 +199,7 @@
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useUserStore } from "@/stores/user";
+import Header from "@/components/Header.vue";
 import {
   getViewHistory,
   getSearchHistory,
@@ -567,33 +565,19 @@ onMounted(() => {
   background: #f5f7fa;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px;
-  background: white;
-  border-bottom: 1px solid #eee;
+.page-header {
   position: sticky;
   top: 0;
   z-index: 10;
 }
-
-.back-btn {
-  font-size: 16px;
-  cursor: pointer;
-  padding: 8px;
-}
-
-.header h2 {
-  font-size: 18px;
-}
-
 .clear-btn {
+  position: absolute;
+  right: 16px;
+  top: 16px;
   font-size: 14px;
   color: #e91e63;
   cursor: pointer;
-  padding: 8px;
+  z-index: 11;
 }
 
 .container {
@@ -730,9 +714,9 @@ onMounted(() => {
 
 .delete-btn {
   padding: 8px;
-  font-size: 18px;
-  color: #ccc;
   cursor: pointer;
+  display: flex;
+  align-items: center;
 }
 
 .search-again {

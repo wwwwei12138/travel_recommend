@@ -1,11 +1,11 @@
-"""
+﻿"""
 为每个景点插入随机评论数据
 """
 import pymysql
 import random
 
 conn = pymysql.connect(
-    host='localhost', port=3306, user='root', password='123456',
+    host='localhost', port=3306, user='root', password='888888',
     database='travel_recommend', charset='utf8mb4'
 )
 cursor = conn.cursor()
@@ -93,8 +93,8 @@ for spot_id, spot_name in spots:
         avatar_id = random.randint(1, 99)
         avatar = f"https://picsum.photos/id/{avatar_id}/40/40"
         cursor.execute(
-            "INSERT INTO comments (spot_id, username, avatar, rating, content, likes, reply, created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
-            (spot_id, username, avatar, rating, content, likes, reply, date_str)
+            "INSERT INTO comments (spot_id, user_id, rating, content, likes, reply, created_at) VALUES (%s,1,%s,%s,%s,%s,%s)",
+            (spot_id, rating, content, likes, reply, date_str)
         )
         total_comments += 1
     print(f"✅ '{spot_name}'(ID={spot_id}): {num_comments}条评论")

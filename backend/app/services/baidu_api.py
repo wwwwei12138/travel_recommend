@@ -3,22 +3,22 @@ import base64
 import time
 from app.config import config
 
-_access_token = None
-_token_expires_at = 0
+_landmark_token = None
+_landmark_token_expires = 0
 
 
-def get_access_token():
-    """获取百度API的Access Token（同步版本）"""
-    global _access_token, _token_expires_at
+def get_landmark_token():
+    """获取百度地标识别API的Access Token"""
+    global _landmark_token, _landmark_token_expires
     
-    if _access_token and time.time() < _token_expires_at - 300:
-        return _access_token
+    if _landmark_token and time.time() < _landmark_token_expires - 300:
+        return _landmark_token
     
     url = config.BAIDU_TOKEN_URL
     params = {
         "grant_type": "client_credentials",
-        "client_id": config.BAIDU_API_KEY,
-        "client_secret": config.BAIDU_SECRET_KEY
+        "client_id": config.BAIDU_LANDMARK_API_KEY,
+        "client_secret": config.BAIDU_LANDMARK_SECRET_KEY
     }
     
     try:
@@ -26,10 +26,10 @@ def get_access_token():
         data = response.json()
         
         if "access_token" in data:
-            _access_token = data["access_token"]
-            _token_expires_at = time.time() + data.get("expires_in", 2592000)
-            print(f"✅ 百度Token获取成功")
-            return _access_token
+            _landmark_token = data["access_token"]
+            _landmark_token_expires = time.time() + data.get("expires_in", 2592000)
+            print(f"✅ 百度地标Token获取成功")
+            return _landmark_token
         else:
             print(f"❌ 百度Token获取失败: {data}")
             return None
@@ -46,7 +46,7 @@ def recognize_landmark(image_bytes: bytes):
     """
     try:
         # 1. 获取 Access Token
-        access_token = get_access_token()
+        access_token = get_landmark_token()
         if not access_token:
             return None
         

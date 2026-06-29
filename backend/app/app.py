@@ -1,7 +1,7 @@
-from fastapi import FastAPI
+﻿from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from app.routers import spot, recommend, chat, user, history
+from app.routers import spot, recommend, chat, user, history, admin, ai_service, favorite
 from app.database import db
 from app.services.recommend_service import init_tfidf
 import os
@@ -33,6 +33,9 @@ app.include_router(recommend.router)
 app.include_router(chat.router)
 app.include_router(user.router)
 app.include_router(history.router)
+app.include_router(admin.router)
+app.include_router(ai_service.router)
+app.include_router(favorite.router)
 
 
 @app.on_event("startup")

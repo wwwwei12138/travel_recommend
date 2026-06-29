@@ -1,8 +1,6 @@
 SET NAMES utf8mb4;
 SET CHARACTER SET utf8mb4;
 SET character_set_client = utf8mb4;
-SET character_set_connection = utf8mb4;
-SET character_set_results = utf8mb4;
 
 -- 创建数据库
 CREATE DATABASE IF NOT EXISTS travel_recommend CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -20,21 +18,25 @@ CREATE TABLE IF NOT EXISTS spots (
     heat_score INT DEFAULT 500,
     address VARCHAR(200) CHARACTER SET utf8mb4 DEFAULT '',
     opening_hours VARCHAR(200) CHARACTER SET utf8mb4 DEFAULT '',
+    status INT DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 用户表
+-- 用户表（含管理员角色和状态）
 CREATE TABLE IF NOT EXISTS users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(50) CHARACTER SET utf8mb4 NOT NULL UNIQUE,
     password VARCHAR(64) CHARACTER SET utf8mb4 NOT NULL,
     nickname VARCHAR(50) CHARACTER SET utf8mb4,
     email VARCHAR(100) CHARACTER SET utf8mb4,
+    avatar_url VARCHAR(500) CHARACTER SET utf8mb4 DEFAULT '',
     avatar VARCHAR(500) CHARACTER SET utf8mb4 DEFAULT '',
     bio VARCHAR(200) CHARACTER SET utf8mb4 DEFAULT '',
     gender VARCHAR(10) CHARACTER SET utf8mb4 DEFAULT '',
     phone VARCHAR(20) CHARACTER SET utf8mb4 DEFAULT '',
     level INT DEFAULT 1,
+    role VARCHAR(20) CHARACTER SET utf8mb4 DEFAULT 'user',
+    status INT DEFAULT 1,
     bg_image VARCHAR(500) CHARACTER SET utf8mb4 DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -87,3 +89,29 @@ CREATE TABLE IF NOT EXISTS search_history (
     INDEX idx_keyword (keyword),
     INDEX idx_searched_at (searched_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 操作日志表（管理员用）
+CREATE TABLE IF NOT EXISTS operation_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    admin_id INT NOT NULL,
+    admin_name VARCHAR(50) CHARACTER SET utf8mb4 NOT NULL,
+    action VARCHAR(50) CHARACTER SET utf8mb4 NOT NULL,
+    target_type VARCHAR(50) CHARACTER SET utf8mb4 DEFAULT '',
+    target_id INT DEFAULT NULL,
+    detail TEXT CHARACTER SET utf8mb4,
+    ip_address VARCHAR(50) CHARACTER SET utf8mb4 DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_admin_id (admin_id),
+    INDEX idx_action (action),
+    INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- 插入默认管理员账号
+-- 账号: admin
+-- 密码: admin123
+-- (密码使用SHA256加密)
+-- ============================================
+INSERT INTO users (username, password, nickname, email, role, status) VALUES
+('admin', SHA2('admin123', 256), '系统管理员', 'admin@travel.com', 'admin', 1)
+ON DUPLICATE KEY UPDATE nickname=VALUES(nickname), role=VALUES(role), status=VALUES(status);

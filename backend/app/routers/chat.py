@@ -2,7 +2,7 @@
 AI 智能问答路由
 调用 DeepSeek API 实现智能问答，集成 NLP 意图分析增强
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, UploadFile, File
 from pydantic import BaseModel
 from app.utils.response import success, error
 from app.services.ai_chat_service import ai_chat_with_nlp

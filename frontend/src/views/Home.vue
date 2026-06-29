@@ -16,6 +16,8 @@
       <!-- AI 问答搜索栏 -->
       <div class="search-box ai-search-box">
         <div class="ai-search-icon"></div>
+        <button class="ocr-btn" @click="$refs.ocrInput.click()" :disabled="ocrLoading" title="OCR">📷</button>
+        <input type="file" ref="ocrInput" accept="image/*" style="display:none" @change="onOcrImage" />
         <input
           type="text"
           v-model="keyword"
@@ -29,17 +31,28 @@
         </button>
       </div>
 
+      <!-- OCR 识别结果 -->
+      <div class="ai-result" v-if="showOcrResult && ocrReply">
+        <div class="ai-result-header">
+          <span class="ai-avatar">📷</span>
+          <span class="ai-name">图片识别</span>
+          <button class="close-btn" @click="showOcrResult = false"><Icon name="close" :size="12" /></button>
+        </div>
+        <div class="ai-reply" v-html="ocrReplyHtml"></div>
+      </div>
+
       <!-- AI 问答结果 -->
       <div class="ai-result" v-if="showAIResult">
         <div class="ai-result-header">
           <span class="ai-avatar"><Icon name="ai" :size="32" /></span>
           <span class="ai-name">旅小宝</span>
+          <button class="close-btn" @click="showAIResult = false"><Icon name="close" :size="12" /></button>
         </div>
         <div class="ai-reply" v-html="aiReplyHtml"></div>
         <div class="ai-spots" v-if="aiSpots.length > 0">
           <div class="ai-spot-item" v-for="spot in aiSpots" :key="spot.id" @click="goToDetail(spot.id)">
             <span class="spot-name">{{ spot.name }}</span>
-            <span class="spot-arrow">→</span>
+            <span class="spot-arrow"><Icon name="arrow_right" :size="16" color="#667eea" /></span>
           </div>
         </div>
       </div>
@@ -66,7 +79,7 @@
       <!-- 热门景点标题 -->
       <div class="section-title">
         <h2><Icon name="hot" :size="22" color="#ff6b6b" /> 热门推荐</h2>
-        <span class="more" @click="goToTextRecommend">查看更多 →</span>
+        <span class="more" @click="goToTextRecommend">查看更多 <Icon name="arrow_right" :size="14" /></span>
       </div>
 
       <!-- 热门景点卡片列表 -->
@@ -83,7 +96,7 @@
               :alt="item.name"
               @error="handleImageError"
             />
-            <span class="rating">⭐ {{ item.rating || 0 }}</span>
+            <span class="rating"><Icon name="star" :size="12" color="#ff9800" /> {{ item.rating || 0 }}</span>
           </div>
           <div class="card-info">
             <h3>{{ item.name }}</h3>
@@ -122,8 +135,12 @@ import { useUserStore } from "@/stores/user";
 
 const router = useRouter();
 const userStore = useUserStore();
-const keyword = ref("");
+const keyword = ref(""); const ocrLoading = ref(false);
 const hotSpots = ref([]);
+
+// OCR 状态（独立于AI问答）
+const ocrReply = ref("");
+const showOcrResult = ref(false);
 
 // AI 问答状态
 const isLoading = ref(false);
@@ -139,7 +156,42 @@ const aiReplyHtml = computed(() => {
     .replace(/\n/g, "<br>");
 });
 
-// ==================== 登录检查方法 ====================
+// OCR 结果也支持 Markdown 转 HTML
+const ocrReplyHtml = computed(() => {
+  if (!ocrReply.value) return "";
+  return ocrReply.value
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+});
+
+// ==================== OCR 图片识别 ====================
+
+const onOcrImage = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  ocrLoading.value = true
+  showOcrResult.value = false
+  ocrReply.value = ""
+  const formData = new FormData()
+  formData.append("image", file)
+  try {
+    const r = await fetch("/api/v1/ocr", { method: "POST", body: formData })
+    const d = await r.json()
+    if (d.code === 200 && d.data && d.data.reply) {
+      ocrReply.value = d.data.reply
+      showOcrResult.value = true
+    } else {
+      ocrReply.value = d.data?.reply || "识别失败，请重试"
+      showOcrResult.value = true
+    }
+  } catch (err) {
+    ocrReply.value = "OCR识别失败: " + err.message
+    showOcrResult.value = true
+  } finally {
+    ocrLoading.value = false
+    e.target.value = ""
+  }
+}
 const checkLogin = (actionName = "执行此操作") => {
   if (!userStore.isLoggedIn) {
     alert(`请先登录后再${actionName}`);
@@ -407,7 +459,18 @@ const goToProfile = () => {
   font-size: 15px;
   font-weight: bold;
   color: #667eea;
+  flex: 1;
 }
+
+/* 关闭按钮 */
+.close-btn {
+  width: 24px; height: 24px; border: none; border-radius: 50%;
+  background: #f0f0f0; color: #999; font-size: 12px;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; transition: all 0.2s;
+  flex-shrink: 0;
+}
+.close-btn:hover { background: #ff4d4f; color: #fff; }
 
 .ai-reply {
   font-size: 14px;
@@ -651,6 +714,16 @@ const goToProfile = () => {
 }
 
 /* ==================== 移动端适配 ==================== */
+
+.ocr-btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:36px; height:36px; border:none; border-radius:50%;
+  background:transparent; cursor:pointer; font-size:18px;
+  flex-shrink:0; transition:all 0.2s; margin-right:2px;
+}
+.ocr-btn:hover { background:rgba(102,126,234,0.1); transform:scale(1.1); }
+.ocr-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+.ocr-btn:active:not(:disabled) { transform:scale(0.9); }
 @media (max-width: 480px) {
   .ai-search-box {
     padding: 4px 4px 4px 12px;

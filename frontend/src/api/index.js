@@ -18,21 +18,26 @@ const request = async (url, options = {}) => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT);
 
+  // 自动添加Authorization头
+  const headers = { ...options.headers };
+  if (!(options.body instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
+  }
+  // 从 localStorage 获取 token（与 user store 保持一致）
+  const token = localStorage.getItem("token");
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   try {
     const response = await fetch(`${API_PREFIX}${url}`, {
       ...options,
       signal: controller.signal,
-      headers: {
-        ...options.headers,
-        ...(options.body instanceof FormData
-          ? {}
-          : { "Content-Type": "application/json" }),
-      },
+      headers,
     });
     clearTimeout(timeoutId);
 
     const data = await response.json();
-    // 统一响应格式：后端返回 {code, message, data}，前端需要 {success, message, data}
     if (data && typeof data.code === 'number') {
       data.success = data.code === 200;
     }
@@ -243,6 +248,17 @@ export const updateUserInfo = async (userData) => {
   return request("/user/update", {
     method: "POST",
     body: JSON.stringify(userData),
+  });
+};
+
+// 注销账号
+export const deleteAccount = async (userId) => {
+  if (USE_MOCK) {
+    return { code: 200, success: true, message: "账号已注销" };
+  }
+  return request("/user/delete", {
+    method: "POST",
+    body: JSON.stringify({ id: userId, user_id: userId }),
   });
 };
 
