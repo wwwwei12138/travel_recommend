@@ -73,7 +73,16 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   // 滚动行为：切换路由后滚动到顶部
-  scrollBehavior() {
+  scrollBehavior(to, from, savedPosition) {
+    // 如果浏览器支持 savedPosition（前进/后退导航），使用它恢复位置
+    if (savedPosition) {
+      return savedPosition;
+    }
+    // 从详情页返回首页时，保留首页的滚动位置（通过 keep-alive 保持）
+    if (from.name === "Detail" && to.name === "Home") {
+      return false; // false 表示不改变滚动位置，由 keep-alive 维持原状
+    }
+    // 其他情况滚动到顶部
     return { top: 0 };
   },
 });

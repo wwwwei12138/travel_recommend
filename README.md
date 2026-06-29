@@ -62,18 +62,21 @@ cd travel-recommend-system
 # 2. 配置环境变量
 # 编辑 backend/.env 文件，填入你的百度API Key 和 DeepSeek API Key
 
-# 3. 一键启动所有服务
+# 3. 一键启动所有服务（会自动初始化数据库和表结构）
 docker compose up -d
 
-# 4. 查看服务状态
+# 4. 导入完整演示数据（75个景点 + 路线 + 美食 + 评论）
+docker compose exec backend python seed_data.py
+
+# 5. 查看服务状态
 docker compose ps
 
-# 5. 访问服务
+# 6. 访问服务
 # 前端页面: http://localhost
 # 后端API: http://localhost:8000
 # API文档: http://localhost:8000/docs
 
-# 6. 停止服务
+# 7. 停止服务
 docker compose down
 ```
 
@@ -100,6 +103,12 @@ pip install -r requirements.txt
 # 配置环境变量
 copy .env.example .env
 # 编辑 .env，填入你的百度API Key 和 DeepSeek API Key
+
+# 初始化数据库（创建表结构）
+python init_db.py
+
+# 导入完整演示数据（75个景点 + 路线 + 美食 + 评论）
+python seed_data.py
 
 # 启动后端服务
 uvicorn app:app --reload --port 8000

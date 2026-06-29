@@ -1,17 +1,21 @@
-import requests
-from bs4 import BeautifulSoup
-import time
 import random
 import pymysql
-from datetime import datetime
+import hashlib
+import sys
+import os
 
-# 数据库配置（与项目保持一致）
+# 将项目根目录加入路径，方便导入配置
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app.config import config
+
+# 数据库配置（与 .env 保持一致）
 DB_CONFIG = {
-    'host': 'localhost',
-    'user': 'root',
-    'password': '888888',
-    'database': 'travel_recommend',
-    'charset': 'utf8mb4'
+    'host': config.MYSQL_HOST,
+    'user': config.MYSQL_USER,
+    'password': config.MYSQL_PASSWORD,
+    'database': config.MYSQL_DATABASE,
+    'charset': 'utf8mb4',
+    'port': config.MYSQL_PORT,
 }
 
 # 景点数据源配置
@@ -145,11 +149,10 @@ def get_spot_description(name, city):
 
 
 def get_image_url(name):
-    """获取景点图片URL（使用unsplash随机图片作为占位）"""
-    # 实际项目中可以换成真实的图片URL
-    import hashlib
-    hash_val = int(hashlib.md5(name.encode()).hexdigest()[:8], 16)
-    return f"https://picsum.photos/id/{hash_val % 200 + 100}/400/300"
+    """获取景点图片URL - 使用 picsum 的 seed 参数确保同名同图"""
+    # picsum.photos/seed/{name} 会根据名称生成固定的随机图片
+    # 同名景点始终返回同一张图片
+    return f"https://picsum.photos/seed/{name}/400/300"
 
 
 def save_to_mysql(spots):
@@ -234,20 +237,17 @@ def update_heat_score():
     # 随机生成热度分数，让推荐结果更丰富
     cursor.execute("SELECT id, name FROM spots")
     spots_data = cursor.fetchall()
+    updated_count = 0
     for spot in spots_data:
-         spot_id = spot[0]  # 使用索引而不是键名
+         spot_id = spot[0]
          new_score = random.randint(300, 1200)
          cursor.execute("UPDATE spots SET heat_score = %s WHERE id = %s", (new_score, spot_id))
-    
-    import random
-    for spot in spots:
-        new_score = random.randint(300, 1200)
-        cursor.execute("UPDATE spots SET heat_score = %s WHERE id = %s", (new_score, spot['id']))
+         updated_count += 1
     
     conn.commit()
     cursor.close()
     conn.close()
-    print(f"✅ 已更新 {len(spots)} 个景点的热度分数")
+    print(f"✅ 已更新 {updated_count} 个景点的热度分数")
 
 
 def main():

@@ -111,19 +111,19 @@ export const mockGetSpotDetail = async (id) => {
         name: `${spot.name}角楼咖啡`,
         price: "¥40-60",
         desc: "网红打卡地，宫廷风格咖啡馆",
-        imageUrl: "https://picsum.photos/id/30/400/300",
+        imageUrl: "https://picsum.photos/seed/角楼咖啡/400/300",
       },
       {
         name: `${spot.name}特色餐厅`,
         price: "¥50-80",
         desc: "当地特色美食",
-        imageUrl: "https://picsum.photos/id/31/400/300",
+        imageUrl: "https://picsum.photos/seed/特色餐厅/400/300",
       },
     ],
     comments: [
       {
         user: "旅游达人小王",
-        avatar: "https://picsum.photos/id/40/40/40",
+        avatar: "https://picsum.photos/seed/user1/40/40",
         rating: 5,
         content: "非常震撼！建议花一整天时间慢慢逛。",
         date: "2024-05-20",
@@ -133,7 +133,7 @@ export const mockGetSpotDetail = async (id) => {
       },
       {
         user: "爱吃的小李",
-        avatar: "https://picsum.photos/id/41/40/40",
+        avatar: "https://picsum.photos/seed/user2/40/40",
         rating: 4,
         content: "景色很美，就是人有点多，记得提前预约门票。",
         date: "2024-05-15",
@@ -143,7 +143,7 @@ export const mockGetSpotDetail = async (id) => {
       },
       {
         user: "摄影爱好者",
-        avatar: "https://picsum.photos/id/42/40/40",
+        avatar: "https://picsum.photos/seed/user3/40/40",
         rating: 5,
         content: "拍照圣地！每一个角落都能出片。",
         date: "2024-05-10",

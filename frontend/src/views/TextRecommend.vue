@@ -158,6 +158,7 @@ import { useRouter, useRoute } from "vue-router";
 import Header from "@/components/Header.vue";
 import {
   recByText,
+  getHotSpots,
   getSearchHistory,
   saveSearchHistory as apiSaveSearchHistory,
   clearSearchHistory as apiClearSearchHistory,
@@ -166,8 +167,8 @@ import { useUserStore } from "@/stores/user";
 
 // ==================== 接口配置（从 api/index.js 同步） ====================
 // 注意：USE_MOCK 的值需要与 api/index.js 中的保持一致
-// 当前 api/index.js 中 USE_MOCK = true，如需调用真实接口请改为 false
-const USE_MOCK = true; // 此变量仅用于判断，实际调用由 api 函数内部处理
+// 当前 api/index.js 中 USE_MOCK = false，调用真实后端接口
+const USE_MOCK = false;
 
 const router = useRouter();
 const route = useRoute();
@@ -193,49 +194,7 @@ const hotTags = [
   "外滩",
 ];
 
-// 推荐景点（初始展示）
-const recommendSpots = ref([
-  {
-    id: 1,
-    name: "故宫博物院",
-    intro: "明清两代皇家宫殿，世界文化遗产。",
-    tags: ["历史建筑", "文化遗产"],
-    rating: 4.8,
-    imageUrl: "https://picsum.photos/id/104/400/300",
-    price: 60,
-    reviews: 12580,
-  },
-  {
-    id: 2,
-    name: "长城",
-    intro: "中国古代伟大的军事防御工程，世界七大奇迹之一。",
-    tags: ["历史建筑", "世界奇迹"],
-    rating: 4.9,
-    imageUrl: "https://picsum.photos/id/135/400/300",
-    price: 40,
-    reviews: 23890,
-  },
-  {
-    id: 3,
-    name: "西湖",
-    intro: '杭州著名风景名胜，被誉为"人间天堂"。',
-    tags: ["自然风光", "湖泊"],
-    rating: 4.7,
-    imageUrl: "https://picsum.photos/id/96/400/300",
-    price: 0,
-    reviews: 18920,
-  },
-  {
-    id: 4,
-    name: "张家界",
-    intro: "世界自然遗产，阿凡达取景地。",
-    tags: ["自然风光", "登山"],
-    rating: 4.9,
-    imageUrl: "https://picsum.photos/id/120/400/300",
-    price: 248,
-    reviews: 10250,
-  },
-]);
+const recommendSpots = ref([]);
 
 // 建议标签（搜索无结果时显示）
 const suggestTags = ["自然风光", "历史建筑", "博物馆", "海岛", "古城"];
@@ -396,9 +355,34 @@ const goToDetail = (id) => {
   router.push(`/detail/${id}`);
 };
 
-// ==================== 初始化加载搜索历史 ====================
+// ==================== 加载初始推荐（猜你喜欢-随机5个） ====================
+const loadRecommendSpots = async () => {
+  try {
+    const res = await getHotSpots();
+    let spotsData = [];
+    if (res.success || res.code === 200) {
+      if (res.data && res.data.items) {
+        spotsData = res.data.items;
+      } else if (Array.isArray(res.data)) {
+        spotsData = res.data;
+      } else if (res.data && Array.isArray(res.data.results)) {
+        spotsData = res.data.results;
+      } else if (res.data && Array.isArray(res.data.recommendations)) {
+        spotsData = res.data.recommendations;
+      }
+    }
+    // 随机打乱并只取前5个
+    const shuffled = [...spotsData].sort(() => Math.random() - 0.5);
+    recommendSpots.value = shuffled.slice(0, 5);
+  } catch (error) {
+    console.error("加载推荐景点失败:", error);
+  }
+};
+
+// ==================== 初始化加载 ====================
 onMounted(() => {
   loadSearchHistory();
+  loadRecommendSpots();
 
   // 如果 URL 带有搜索参数，自动执行搜索
   if (route.query.keyword) {

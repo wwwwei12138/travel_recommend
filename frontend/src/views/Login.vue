@@ -240,9 +240,9 @@ const handleLogin = async () => {
       userStore.login(res.data.user, res.data.token);
       showMessage("登录成功！");
 
-      // 跳转首页
+      // 跳转首页（使用 router.push 避免页面刷新）
       const redirect = route.query.redirect || "/";
-      window.location.href = redirect;
+      router.push(redirect);
     } else {
       showMessage(res.message || "登录失败，请检查用户名和密码");
     }
@@ -297,6 +297,8 @@ const handleRegister = async () => {
 
     if (res.success) {
       showMessage("注册成功！请登录");
+      // 注册成功后，将用户名填入登录框并切换到登录模式
+      loginForm.username = registerForm.username;
       switchToLogin();
     } else {
       showMessage(res.message || "注册失败，请重试");

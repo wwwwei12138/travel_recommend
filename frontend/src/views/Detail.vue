@@ -65,14 +65,6 @@
             v-for="(route, idx) in spotDetail.routes"
             :key="idx"
           >
-            <div class="route-image">
-              <img
-                :src="route.imageUrl || getDefaultRouteImage(idx)"
-                :alt="route.title"
-                @error="handleImageError"
-              />
-              <div class="route-icon-overlay">{{ route.icon }}</div>
-            </div>
             <div class="route-info">
               <div class="route-title">{{ route.title }}</div>
               <div class="route-desc">{{ route.desc }}</div>
@@ -94,11 +86,6 @@
             v-for="(food, idx) in spotDetail.foods"
             :key="idx"
           >
-            <img
-              :src="food.imageUrl"
-              :alt="food.name"
-              @error="handleImageError"
-            />
             <div class="food-info">
               <div class="food-name">{{ food.name }}</div>
               <div class="food-price">💰 {{ food.price }}</div>
@@ -432,7 +419,7 @@ import { useUserStore } from "@/stores/user";
 // ==================== 接口配置（从 api/index.js 同步） ====================
 // 注意：USE_MOCK 的值需要与 api/index.js 中的保持一致
 // 当前 api/index.js 中 USE_MOCK = true，如需调用真实接口请改为 false
-const USE_MOCK = true; // 此变量仅用于判断，实际调用由 api 函数内部处理
+const USE_MOCK = false; // 此变量仅用于判断，实际调用由 api 函数内部处理
 
 const route = useRoute();
 const router = useRouter();
@@ -934,33 +921,23 @@ const loadDetail = async () => {
   }
 };
 
-// ==================== 保存浏览历史（调用接口或 localStorage） ====================
+// ==================== 保存浏览历史（保存到 localStorage） ====================
 const saveToHistory = async () => {
   if (!spotDetail.value) return;
 
-  if (USE_MOCK) {
-    // Mock 模式：保存到 localStorage
-    const historyKey = "viewHistory";
-    const historyStr = localStorage.getItem(historyKey);
-    let historyList = historyStr ? JSON.parse(historyStr) : [];
-    historyList = historyList.filter((item) => item.id !== spotDetail.value.id);
-    historyList.unshift({
-      id: spotDetail.value.id,
-      name: spotDetail.value.name,
-      imageUrl: spotDetail.value.imageUrl,
-      rating: spotDetail.value.rating,
-      viewedAt: new Date().toISOString(),
-    });
-    if (historyList.length > 50) historyList = historyList.slice(0, 50);
-    localStorage.setItem(historyKey, JSON.stringify(historyList));
-  } else {
-    // 真实接口模式：调用后端 API
-    try {
-      await saveViewHistory(spotDetail.value.id);
-    } catch (error) {
-      console.error("保存浏览历史失败:", error);
-    }
-  }
+  const historyKey = "viewHistory";
+  const historyStr = localStorage.getItem(historyKey);
+  let historyList = historyStr ? JSON.parse(historyStr) : [];
+  historyList = historyList.filter((item) => item.id !== spotDetail.value.id);
+  historyList.unshift({
+    id: spotDetail.value.id,
+    name: spotDetail.value.name,
+    imageUrl: spotDetail.value.imageUrl,
+    rating: spotDetail.value.rating,
+    viewedAt: new Date().toISOString(),
+  });
+  if (historyList.length > 50) historyList = historyList.slice(0, 50);
+  localStorage.setItem(historyKey, JSON.stringify(historyList));
 };
 
 // ==================== 检查收藏状态 ====================

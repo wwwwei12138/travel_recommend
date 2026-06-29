@@ -4,19 +4,22 @@
 // 是否使用 Mock 数据（开发完成后改为 false）
 const USE_MOCK = false;
 
-// 后端接口基础地址（根据实际后端地址修改）
-const BASE_URL = "http://localhost:8000/api/v1";
+// 后端接口基础地址
+// Docker 部署时通过 Nginx 反向代理 /api/ 到后端，所以使用空字符串（相对路径）
+// 本地开发时需改为 http://localhost:8000
+const API_PREFIX = "/api/v1";
 
-// 请求超时时间（毫秒）
-const TIMEOUT = 10000;
+// 请求超时时间（毫秒）- 图片识别需要更长时间
+const TIMEOUT = 30000;
 
 // ==================== 通用请求方法 ====================
+
 const request = async (url, options = {}) => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), TIMEOUT);
 
   try {
-    const response = await fetch(`${BASE_URL}${url}`, {
+    const response = await fetch(`${API_PREFIX}${url}`, {
       ...options,
       signal: controller.signal,
       headers: {
@@ -29,6 +32,10 @@ const request = async (url, options = {}) => {
     clearTimeout(timeoutId);
 
     const data = await response.json();
+    // 统一响应格式：后端返回 {code, message, data}，前端需要 {success, message, data}
+    if (data && typeof data.code === 'number') {
+      data.success = data.code === 200;
+    }
     return data;
   } catch (error) {
     if (error.name === "AbortError") {
@@ -58,10 +65,39 @@ export const recByImage = async (formData) => {
   if (USE_MOCK) {
     return mockRecByImage(formData);
   }
-  return request("/recommend/by-image", {
+  const res = await request("/recommend/by-image", {
     method: "POST",
     body: formData,
   });
+
+  // 规范化响应数据
+  if (res.code === 200 && res.data) {
+    const items = res.data.recommendations || res.data.results || [];
+    const results = items.map((item) => ({
+      id: item.id || 0,
+      name: item.name || "未知景点",
+      imageUrl: item.imageUrl || item.image_url || "",
+      intro: item.intro || item.description || "暂无描述",
+      description: item.description || item.intro || "暂无描述",
+      tags: Array.isArray(item.tags) ? item.tags : (item.tags ? String(item.tags).split(",") : ["景点"]),
+      match_reason: item.matchReason || item.match_reason || "",
+      confidence: res.data.matched === true ? 1.0 : 0,
+      rating: item.rating ?? 0,
+      price: item.price ?? 0,
+      reviews: item.reviews ?? 0,
+      matched: res.data.matched === true,
+    }));
+    return {
+      ...res,
+      data: {
+        ...res.data,
+        matched: res.data.matched === true,
+        recommendations: results,
+        results: results,
+      }
+    };
+  }
+  return res;
 };
 
 // ==================== 文本推荐接口 ====================
@@ -166,7 +202,7 @@ export const login = async (credentials) => {
                 id: 1,
                 username: "test",
                 nickname: "旅行爱好者",
-                avatar: "https://picsum.photos/id/40/100/100",
+                avatar: "https://picsum.photos/seed/login_avatar/100/100",
                 email: "test@example.com",
                 joinDate: "2024-01-01",
               },
@@ -205,9 +241,34 @@ export const updateUserInfo = async (userData) => {
     return { code: 200, success: true, message: "更新成功" };
   }
   return request("/user/update", {
-    method: "PUT",
+    method: "POST",
     body: JSON.stringify(userData),
   });
+};
+
+// 上传头像
+export const uploadAvatar = async (file, userId) => {
+  if (USE_MOCK) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        resolve({ code: 200, success: true, data: { avatar: e.target.result }, message: "上传成功" });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("user_id", userId);
+  return request("/user/upload-avatar", { method: "POST", body: formData });
+};
+
+// 获取用户统计
+export const getUserStats = async (userId) => {
+  if (USE_MOCK) {
+    return { code: 200, success: true, data: { comments_count: 5, history_count: 12, favorites_count: 3, level: 2 } };
+  }
+  return request(`/user/stats/${userId}`, { method: "GET" });
 };
 // ==================== 收藏接口 ====================
 // 获取收藏列表
@@ -255,9 +316,9 @@ export const addComment = async (spotId, content, rating, images = []) => {
   if (USE_MOCK) {
     return { code: 200, success: true, message: "评论成功" };
   }
-  return request("/comments", {
+  return request(`/spot/${spotId}/comment`, {
     method: "POST",
-    body: JSON.stringify({ spotId, content, rating, images }),
+    body: JSON.stringify({ content, rating, images }),
   });
 };
 
@@ -266,7 +327,7 @@ export const likeComment = async (commentId) => {
   if (USE_MOCK) {
     return { code: 200, success: true, message: "点赞成功" };
   }
-  return request(`/comments/${commentId}/like`, { method: "POST" });
+  return request(`/comment/${commentId}/like`, { method: "POST" });
 };
 
 // 回复评论
@@ -274,9 +335,9 @@ export const replyComment = async (commentId, content) => {
   if (USE_MOCK) {
     return { code: 200, success: true, message: "回复成功" };
   }
-  return request(`/comments/${commentId}/reply`, {
+  return request(`/comment/${commentId}/reply`, {
     method: "POST",
-    body: JSON.stringify({ content }),
+    body: JSON.stringify({ reply: content }),
   });
 };
 
@@ -319,6 +380,17 @@ export const saveSearchHistory = async (keyword) => {
   return request("/history/search", {
     method: "POST",
     body: JSON.stringify({ keyword }),
+  });
+};
+
+// 清空搜索历史
+export const clearSearchHistory = async () => {
+  if (USE_MOCK) {
+    localStorage.removeItem("searchHistory");
+    return { code: 200, success: true };
+  }
+  return request("/history/search/clear", {
+    method: "DELETE",
   });
 };
 

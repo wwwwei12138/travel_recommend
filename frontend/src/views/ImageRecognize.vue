@@ -50,7 +50,7 @@
             class="result-card"
             v-for="item in recognizeResults"
             :key="item.id"
-            @click="goToDetail(item.id)"
+            @click="item.id ? goToDetail(item.id) : null"
           >
             <img
               :src="item.imageUrl"
@@ -102,7 +102,6 @@ import { useRouter } from "vue-router";
 import Header from "@/components/Header.vue";
 import {
   recByImage,
-  saveImageHistory as apiSaveImageHistory,
 } from "@/api/index.js";
 import {
   debounce,
@@ -113,8 +112,8 @@ import {
 
 // ==================== 接口配置（从 api/index.js 同步） ====================
 // 注意：USE_MOCK 的值需要与 api/index.js 中的保持一致
-// 当前 api/index.js 中 USE_MOCK = true，如需调用真实接口请改为 false
-const USE_MOCK = true; // 此变量仅用于判断，实际调用由 api 函数内部处理
+// 当前 api/index.js 中 USE_MOCK = false，使用真实后端接口
+const USE_MOCK = false; // 此变量仅用于判断，实际调用由 api 函数内部处理
 
 const router = useRouter();
 
@@ -131,18 +130,17 @@ let removeNetworkListener = null;
 
 // ==================== 图片加载失败兜底 ====================
 const handleImageError = (event) => {
-  imageErrorFallback(event, "https://picsum.photos/id/20/400/300");
+  imageErrorFallback(event, "https://picsum.photos/seed/fallback/400/300");
 };
 
 // 预览图加载失败兜底
 const handlePreviewError = (event) => {
-  event.target.src = "https://picsum.photos/id/20/400/300";
+  event.target.src = "https://picsum.photos/seed/fallback/400/300";
 };
 
-// ==================== 保存图片识别记录（根据 USE_MOCK 切换） ====================
-const saveImageHistory = async (result) => {
-  if (USE_MOCK) {
-    // Mock 模式：保存到 localStorage
+// ==================== 保存图片识别记录（保存原始预览图） ====================
+const saveImageHistory = (result) => {
+  try {
     const historyKey = "imageHistory";
     const historyStr = localStorage.getItem(historyKey);
     let historyList = historyStr ? JSON.parse(historyStr) : [];
@@ -155,24 +153,13 @@ const saveImageHistory = async (result) => {
       recognizedAt: new Date().toISOString(),
     });
 
-    if (historyList.length > 20) {
-      historyList = historyList.slice(0, 20);
+    if (historyList.length > 10) {
+      historyList = historyList.slice(0, 10);
     }
 
     localStorage.setItem(historyKey, JSON.stringify(historyList));
-  } else {
-    // 真实接口模式：调用后端 API
-    try {
-      await apiSaveImageHistory({
-        previewImage: previewImage.value,
-        spotName: result.name,
-        resultId: result.id,
-        confidence: result.confidence,
-        recognizedAt: new Date().toISOString(),
-      });
-    } catch (error) {
-      console.error("保存识别记录失败:", error);
-    }
+  } catch (e) {
+    console.warn("保存识别记录失败（忽略）:", e);
   }
 };
 
@@ -299,11 +286,22 @@ const recognize = async () => {
     // recByImage 接口内部已根据 USE_MOCK 自动切换 Mock/真实接口
     const res = await recByImage(formData);
 
-    if (res.success) {
-      if (res.data.results && res.data.results.length > 0) {
-        recognizeResults.value = res.data.results;
-        // 保存识别记录（内部会根据 USE_MOCK 切换存储方式）
-        await saveImageHistory(res.data.results[0]);
+    if (res.code === 200 && res.data) {
+      // 只显示识别到的景点
+      const items = res.data.recommendations || res.data.results || [];
+      if (items.length > 0) {
+        const spot = items[0];
+        // 如果 matched=False 表示新景点未收录
+        if (res.data.matched === false) {
+          recognizeResults.value = [{
+            ...spot,
+            intro: `AI识别为「${spot.name}」，该景点暂未收录。`,
+            tags: ["未收录"],
+          }];
+        } else {
+          recognizeResults.value = items;
+        }
+        saveImageHistory(items[0]);
       } else {
         recognizeResults.value = [];
         alert("未识别到相关景点，请尝试其他图片");

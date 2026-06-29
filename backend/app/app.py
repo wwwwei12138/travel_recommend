@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import spot, recommend, chat
+from fastapi.staticfiles import StaticFiles
+from app.routers import spot, recommend, chat, user, history
 from app.database import db
 from app.services.recommend_service import init_tfidf
+import os
 
 # 创建FastAPI应用
 app = FastAPI(
@@ -20,10 +22,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 挂载静态文件目录，用于提供景点图片
+static_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
+os.makedirs(os.path.join(static_dir, "images"), exist_ok=True)
+app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
 # 注册路由
 app.include_router(spot.router)
 app.include_router(recommend.router)
 app.include_router(chat.router)
+app.include_router(user.router)
+app.include_router(history.router)
 
 
 @app.on_event("startup")

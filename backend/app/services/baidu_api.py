@@ -116,12 +116,66 @@ LANDMARK_ALIAS_MAP = {
     "厦门鼓浪屿": "鼓浪屿",
     "兵马俑": "兵马俑",
     "秦始皇兵马俑": "兵马俑",
+    "秦始皇陵": "兵马俑",
     "奥林匹克公园": "鸟巢",
     "水立方": "水立方",
+    "嘉峪关": "嘉峪关",
+    "嘉峪关长城": "嘉峪关",
+    "张家界": "张家界",
+    "张家界国家森林公园": "张家界",
+    "九寨沟": "九寨沟",
+    "九寨沟风景名胜区": "九寨沟",
+    "泰山": "泰山",
+    "泰山风景名胜区": "泰山",
+    "黄山": "黄山",
+    "黄山风景名胜区": "黄山",
+    "黄鹤楼": "黄鹤楼",
+    "武汉黄鹤楼": "黄鹤楼",
+    "岳阳楼": "岳阳楼",
+    "天坛": "天坛",
+    "北京天坛": "天坛",
+    "丽江古城": "丽江古城",
+    "大理古城": "洱海",
+    "洱海": "洱海",
+    "都江堰": "都江堰",
+    "青城山": "青城山",
+    "大熊猫基地": "大熊猫基地",
+    "成都大熊猫繁育研究基地": "大熊猫基地",
+    "兵马俑博物馆": "兵马俑",
+    "拙政园": "拙政园",
+    "苏州拙政园": "拙政园",
+    "南京夫子庙": "夫子庙",
+    "夫子庙秦淮河": "夫子庙",
+    "中山陵": "中山陵",
+    "西安古城墙": "古城墙",
+    "西安城墙": "古城墙",
+    "鼓浪屿日光岩": "鼓浪屿",
 }
 
 
 def map_landmark_name(baidu_name: str) -> str:
-    if baidu_name in LANDMARK_ALIAS_MAP:
-        return LANDMARK_ALIAS_MAP[baidu_name]
+    # 1. 去掉括号中的备注再匹配（百度经常返回"鸟巢（国家体育馆）"这种）
+    import re
+    clean_name = re.sub(r'[（(][^）)]*[）)]', '', baidu_name).strip()
+    
+    # 2. 精确映射匹配（用原始名和清理名都试一次）
+    for name in [baidu_name, clean_name]:
+        if name in LANDMARK_ALIAS_MAP:
+            return LANDMARK_ALIAS_MAP[name]
+    
+    # 3. 关键词包含匹配
+    all_db_names = set(LANDMARK_ALIAS_MAP.values())  # 所有数据库中的景点名
+    for name in [baidu_name, clean_name]:
+        # 3a. 检查百度名是否直接等于某个数据库名
+        if name in all_db_names:
+            return name
+        # 3b. 检查百度名是否包含某个数据库名（如"鸟巢（国家体育馆）"包含"鸟巢"）
+        for db_name in all_db_names:
+            if db_name in name or name in db_name:
+                return db_name
+        # 3c. 检查映射键是否包含在百度名中
+        for key, value in LANDMARK_ALIAS_MAP.items():
+            if key in name or name in key:
+                return value
+    
     return baidu_name

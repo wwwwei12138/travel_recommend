@@ -30,7 +30,7 @@ export const throttle = (fn, delay = 500) => {
 // ==================== 图片加载失败兜底图 ====================
 export const handleImageError = (
   event,
-  fallbackUrl = "https://picsum.photos/id/20/400/300",
+  fallbackUrl = "https://picsum.photos/seed/fallback/400/300",
 ) => {
   const img = event.target;
   if (img.src !== fallbackUrl) {

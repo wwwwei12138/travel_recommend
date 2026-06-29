@@ -1,8 +1,19 @@
 <template>
-  <router-view />
+  <router-view v-slot="{ Component }">
+    <keep-alive :include="keepAliveComponents">
+      <component :is="Component" />
+    </keep-alive>
+  </router-view>
 </template>
 
-<script setup></script>
+<script setup>
+import { computed } from "vue";
+
+const keepAliveComponents = computed(() => {
+  // 需要缓存的路由组件名称列表
+  return ["Home"];
+});
+</script>
 
 <style>
 * {
